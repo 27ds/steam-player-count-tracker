@@ -38,4 +38,8 @@ jobs:
           target: ci
           push: true
           provenance: false
+<<<<<<< HEAD
           tags: ghcr.io/${{ github.repository }}-backend-ci:latest
+=======
+          tags: ${{ vars.CI_IMAGE }}
+>>>>>>> 70f28d8 (finialy)
