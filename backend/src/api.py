@@ -1,10 +1,10 @@
-#!/usr/bin/env python3
+
 """Flask API for Steam Player Count Tracker."""
 
 from collections.abc import Callable
 from datetime import datetime
 
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, jsonify
 
 # Callback definitions for main.py
 GetGamesHandler = Callable[[], list[dict[str, int | str]]]
@@ -44,7 +44,7 @@ class APIApp:
         )
 
         self.app.add_url_rule(
-            "/api/add_game",
+            "/api/add_game/<int:game_id>",
             "add_game",
             self.add_game,
             methods=["POST"],
@@ -54,7 +54,7 @@ class APIApp:
             "/api/remove_game/<int:game_id>",
             "remove_game",
             self.remove_game,
-            methods=["DELETE"],
+            methods=["GET"],
         )
 
         self.app.add_url_rule(
@@ -82,20 +82,8 @@ class APIApp:
             }
         ), 200
 
-    def add_game(self) -> tuple[Response, int]:
+    def add_game(self, game_id: int) -> tuple[Response, int]:
         """Add a new game."""
-        data = request.get_json(silent=True)
-
-        if not isinstance(data, dict) or type(data.get("game_id")) is not int:
-            return jsonify(
-                {
-                    "status": "error",
-                    "message": "Valid game_id is required",
-                }
-            ), 400
-
-        game_id = data["game_id"]
-
         if game_id <= 0:
             return jsonify(
                 {
