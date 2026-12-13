@@ -75,81 +75,101 @@ class APIApp:
         """Return all stored games."""
         games = self._on_get_games()
 
-        return jsonify({
-            "status": "success",
-            "data": games,
-        }), 200
+        return jsonify(
+            {
+                "status": "success",
+                "data": games,
+            }
+        ), 200
 
     def add_game(self) -> tuple[Response, int]:
         """Add a new game."""
         data = request.get_json(silent=True)
 
         if not isinstance(data, dict) or type(data.get("game_id")) is not int:
-            return jsonify({
-                "status": "error",
-                "message": "Valid game_id is required",
-            }), 400
+            return jsonify(
+                {
+                    "status": "error",
+                    "message": "Valid game_id is required",
+                }
+            ), 400
 
         game_id = data["game_id"]
 
         if game_id <= 0:
-            return jsonify({
-                "status": "error",
-                "message": "game_id must be positive",
-            }), 400
+            return jsonify(
+                {
+                    "status": "error",
+                    "message": "game_id must be positive",
+                }
+            ), 400
 
         success = self._on_add_game(game_id)
 
         if not success:
-            return jsonify({
-                "status": "error",
-                "message": "Game could not be added",
-            }), 409
+            return jsonify(
+                {
+                    "status": "error",
+                    "message": "Game could not be added",
+                }
+            ), 409
 
-        return jsonify({
-            "status": "success",
-            "message": "Game added successfully",
-            "game_id": game_id,
-        }), 201
+        return jsonify(
+            {
+                "status": "success",
+                "message": "Game added successfully",
+                "game_id": game_id,
+            }
+        ), 201
 
     def remove_game(self, game_id: int) -> tuple[Response, int]:
         """Remove a game."""
         success = self._on_remove_game(game_id)
 
         if not success:
-            return jsonify({
-                "status": "error",
-                "message": "Game not found",
-                "game_id": game_id,
-            }), 404
+            return jsonify(
+                {
+                    "status": "error",
+                    "message": "Game not found",
+                    "game_id": game_id,
+                }
+            ), 404
 
-        return jsonify({
-            "status": "success",
-            "message": "Game removed successfully",
-            "game_id": game_id,
-        }), 200
+        return jsonify(
+            {
+                "status": "success",
+                "message": "Game removed successfully",
+                "game_id": game_id,
+            }
+        ), 200
 
     def get_data(self, game_id: int) -> tuple[Response, int]:
         """Return stored player count data."""
         data = self._on_get_data(game_id)
 
-        return jsonify({
-            "status": "success",
-            "game_id": game_id,
-            "data": data,
-        }), 200
+        return jsonify(
+            {
+                "status": "success",
+                "game_id": game_id,
+                "data": data,
+            }
+        ), 200
 
     def health(self) -> tuple[Response, int]:
         """Check application health."""
         healthy = self._on_health()
 
         if not healthy:
-            return jsonify({
-                "status": "error",
-                "message": "Application is unhealthy",
-            }), 503
+            return jsonify(
+                {
+                    "status": "error",
+                    "message": "Application is unhealthy",
+                }
+            ), 503
 
-        return jsonify({
-            "status": "success",
-            "message": "Application is healthy",
-        }), 200
+        return jsonify(
+            {
+                "status": "success",
+                "message": "Application is healthy",
+            }
+        ), 200
