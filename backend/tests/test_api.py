@@ -1,69 +1,142 @@
-import unittest
-from unittest.mock import MagicMock, patch
+"""Unit tests for the Flask API."""
 
-from src.api import APIApp
+import unittest
+from unittest.mock import MagicMock
+
+from src.api import APIApp  # type: ignore[import-not-found]
 
 
 class TestAPIApp(unittest.TestCase):
+    """Tests for APIApp."""
+
     def setUp(self) -> None:
-        self.db_adapter = MagicMock()
-        self.client = APIApp(self.db_adapter).app.test_client()
+        """Create mock callbacks and Flask test client."""
+        self.get_games_callback = MagicMock()
+        self.add_game_callback = MagicMock()
+        self.remove_game_callback = MagicMock()
+        self.get_data_callback = MagicMock()
+        self.health_callback = MagicMock()
 
-    def test_get_game_returns_tracked_game(self) -> None:
-        self.db_adapter.get_game.return_value = {
-            "game_id": 730,
-            "game_name": "Counter-Strike 2",
-        }
+        self.api = APIApp(
+            self.get_games_callback,
+            self.add_game_callback,
+            self.remove_game_callback,
+            self.get_data_callback,
+            self.health_callback,
+        )
 
-        response = self.client.get("/api/get_game/730")
+        self.client = self.api.app.test_client()
+
+    def test_get_games_returns_tracked_games(self) -> None:
+        """Test retrieving stored games."""
+        self.get_games_callback.return_value = [
+            {
+                "game_id": 730,
+                "game_name": "Counter-Strike 2",
+            }
+        ]
+
+        response = self.client.get("/api/get_games")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            response.get_json()["data"]["game_name"],
+            response.get_json()["data"][0]["game_name"],
             "Counter-Strike 2",
         )
 
-    @patch("src.api.SteamClient.get_game_name", return_value="Counter-Strike 2")
-    def test_add_game_stores_valid_game(self, _get_game_name: MagicMock) -> None:
-        self.db_adapter.add_game.return_value = True
+        self.get_games_callback.assert_called_once_with()
 
-        response = self.client.post("/api/add_game", json={"game_id": 730})
+    def test_add_game_stores_valid_game(self) -> None:
+        """Test adding a valid game."""
+        self.add_game_callback.return_value = True
+
+        response = self.client.get("/api/add_game/730")
 
         self.assertEqual(response.status_code, 201)
-        self.db_adapter.add_game.assert_called_once_with(730, "Counter-Strike 2")
+        self.add_game_callback.assert_called_once_with(730)
 
-    @patch("src.api.SteamClient.get_game_name", return_value="Counter-Strike 2")
-    def test_add_game_rejects_duplicate(self, _get_game_name: MagicMock) -> None:
-        self.db_adapter.add_game.return_value = False
+    def test_add_game_rejects_duplicate(self) -> None:
+        """Test adding a game that already exists."""
+        self.add_game_callback.return_value = False
 
-        response = self.client.post("/api/add_game", json={"game_id": 730})
+        response = self.client.get("/api/add_game/730")
 
         self.assertEqual(response.status_code, 409)
+        self.add_game_callback.assert_called_once_with(730)
 
-    def test_add_game_requires_positive_integer_id(self) -> None:
-        response = self.client.post("/api/add_game", json={"game_id": True})
-
-        self.assertEqual(response.status_code, 400)
-        self.db_adapter.add_game.assert_not_called()
-
-    def test_remove_game_reports_missing_game(self) -> None:
-        self.db_adapter.remove_game.return_value = False
-
-        response = self.client.delete("/api/remove_game/730")
-
-        self.assertEqual(response.status_code, 404)
-
-    @patch("src.api.SteamClient.get_current_player", return_value=5000)
-    def test_get_count_returns_live_player_count(self, _get_current_player: MagicMock):
-        self.db_adapter.get_game.return_value = {
-            "game_id": 730,
-            "game_name": "Counter-Strike 2",
+    def test_add_game_rejects_invalid_id(self) -> None:
+        """Test rejecting invalid game IDs."""
+        invalid_ids = {
+            "abc": 404,
+            "-1": 404,
+            "0": 400,
+            "None": 404,
+            "True": 404,
         }
 
-        response = self.client.get("/api/get_count/730")
+        for game_id, expected_status in invalid_ids.items():
+            with self.subTest(game_id=game_id):
+                response = self.client.get(f"/api/add_game/{game_id}")
+
+                self.assertEqual(response.status_code, expected_status)
+
+        self.add_game_callback.assert_not_called()
+
+    def test_remove_game_success(self) -> None:
+        """Test removing an existing game."""
+        self.remove_game_callback.return_value = True
+
+        response = self.client.get("/api/remove_game/730")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json()["data"]["player_count"], 5000)
+        self.remove_game_callback.assert_called_once_with(730)
+
+    def test_remove_game_reports_missing_game(self) -> None:
+        """Test removing a game that does not exist."""
+        self.remove_game_callback.return_value = False
+
+        response = self.client.get("/api/remove_game/730")
+
+        self.assertEqual(response.status_code, 404)
+        self.remove_game_callback.assert_called_once_with(730)
+
+    def test_get_data_returns_player_counts(self) -> None:
+        """Test retrieving stored player count data."""
+        self.get_data_callback.return_value = [
+            {
+                "time": "2026-12-13T14:30:00",
+                "player_count": 5000,
+            }
+        ]
+
+        response = self.client.get("/api/get_data/730")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_json()["data"][0]["player_count"],
+            5000,
+        )
+
+        self.get_data_callback.assert_called_once_with(730)
+
+    def test_health_success(self) -> None:
+        """Test successful health check."""
+        self.health_callback.return_value = True
+
+        response = self.client.get("/api/health")
+
+        self.assertEqual(response.status_code, 200)
+        self.health_callback.assert_called_once_with()
+
+    def test_health_failure(self) -> None:
+        """Test failed health check."""
+        self.health_callback.return_value = False
+
+        response = self.client.get("/api/health")
+
+
+        self.assertEqual(response.status_code, 503)
+        self.health_callback.assert_called_once_with()
 
 
 if __name__ == "__main__":
