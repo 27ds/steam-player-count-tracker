@@ -11,10 +11,12 @@ import signal
 import sys
 import threading
 import time
+import tomllib
 import types
+from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 
-import init_db_for_dev
 import psycopg
 
 import api
@@ -23,8 +25,7 @@ import steam_client
 
 logger = logging.getLogger(__name__)
 
-# Time between the start of two collection rounds (5 minutes).
-INTERVAL_SECONDS: int = 300
+
 # Part of the interval used to spread the Steam requests of one round.
 REQUEST_BUDGET_SECONDS: float = 120.0
 # Limits for the pause between two Steam requests (protects the rate limit).
@@ -35,6 +36,52 @@ SHUTDOWN_TIMEOUT_SECONDS: float = 10.0
 # Startup: how often and how long to wait for the database container.
 DB_CONNECT_ATTEMPTS: int = 10
 DB_CONNECT_DELAY_SECONDS: float = 3.0
+# backend/src/main.py -> backend/config.toml
+CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.toml"
+
+
+@dataclass(frozen=True)
+class Config:
+    """All settings from config.toml.
+
+    Attributes:
+        update_interval_seconds: Time between two collection rounds.
+        init_default_list: Whether to add the default games at startup.
+        default_game_ids: Steam App IDs of the default games.
+    """
+
+    update_interval_seconds: int
+    init_default_list: bool
+    default_game_ids: list[int]
+
+
+def load_config(path: Path = CONFIG_PATH) -> Config:
+    """Read the settings from config.toml.
+
+    Args:
+        path: Location of the config file.
+
+    Returns:
+        The settings as class Config.
+
+    Raises:
+        OSError: If the file cannot be read.
+        tomllib.TOMLDecodeError: If the file is not valid TOML.
+        KeyError: If a setting is missing.
+        ValueError: If a setting has a wrong value.
+    """
+    with path.open("rb") as file:
+        raw = tomllib.load(file)
+    games = raw["games"]
+    config = Config(
+        update_interval_seconds=int(raw["update_interval"]),
+        init_default_list=bool(games["init_default_list"]),
+        default_game_ids=[int(game_id) for game_id in games["default_game_id_list"]],
+    )
+    if config.update_interval_seconds <= 0:
+        msg = "update_interval must be greater than 0"
+        raise ValueError(msg)
+    return config
 
 
 def delay_between_requests(game_count: int) -> float:
@@ -211,6 +258,12 @@ def main() -> None:
     """Create all parts, connect them and run the application until stopped."""
     logging.basicConfig(level=logging.INFO)
 
+    try:
+        config = load_config()
+    except (OSError, tomllib.TOMLDecodeError, KeyError, TypeError, ValueError):
+        logger.exception("Cannot start without a valid config for game names")
+        sys.exit(1)
+
     # Shared clients: created once, passed to every part that needs them.
     steam = steam_client.SteamClient()
     db = db_client.DBClient()
@@ -219,7 +272,7 @@ def main() -> None:
         logger.error("Database not reachable, giving up")
         sys.exit(1)
 
-    collector = DataCollector(steam, db, INTERVAL_SECONDS)
+    collector = DataCollector(steam, db, config.update_interval_seconds)
     connector = ApiConnector(db)
     app = api.APIApp(connector)
 
@@ -231,7 +284,8 @@ def main() -> None:
     signal.signal(signal.SIGINT, handle_stop_signal)
     signal.signal(signal.SIGTERM, handle_stop_signal)
 
-    collector.load_start_games(init_db_for_dev.GAME_ID_LIST)
+    if config.init_default_list:
+        collector.load_start_games(config.default_game_ids)
 
     # Thread 1: collector in the background. daemon=True: it can never keep
     # the program alive on its own.
