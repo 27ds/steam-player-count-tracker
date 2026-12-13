@@ -103,9 +103,10 @@ jobs:
         env:
           PYTHONPATH: src
         run: pytest tests/test_db_client.py
-      
+
       - name: Unittest - api
         working-directory: backend
         env:
           PYTHONPATH: src
         run: pytest tests/test_api.py
+

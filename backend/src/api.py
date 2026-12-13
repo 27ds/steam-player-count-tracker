@@ -47,7 +47,7 @@ class APIApp:
             "/api/add_game/<int:game_id>",
             "add_game",
             self.add_game,
-            methods=["POST"],
+            methods=["GET"],
         )
 
         self.app.add_url_rule(

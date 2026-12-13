@@ -50,7 +50,7 @@ class TestAPIApp(unittest.TestCase):
         """Test adding a valid game."""
         self.add_game_callback.return_value = True
 
-        response = self.client.post("/api/add_game/730")
+        response = self.client.get("/api/add_game/730")
 
         self.assertEqual(response.status_code, 201)
         self.add_game_callback.assert_called_once_with(730)
@@ -59,7 +59,7 @@ class TestAPIApp(unittest.TestCase):
         """Test adding a game that already exists."""
         self.add_game_callback.return_value = False
 
-        response = self.client.post("/api/add_game/730")
+        response = self.client.get("/api/add_game/730")
 
         self.assertEqual(response.status_code, 409)
         self.add_game_callback.assert_called_once_with(730)
@@ -76,7 +76,7 @@ class TestAPIApp(unittest.TestCase):
 
         for game_id, expected_status in invalid_ids.items():
             with self.subTest(game_id=game_id):
-                response = self.client.post(f"/api/add_game/{game_id}")
+                response = self.client.get(f"/api/add_game/{game_id}")
 
                 self.assertEqual(response.status_code, expected_status)
 
