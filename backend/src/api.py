@@ -1,14 +1,17 @@
-from datetime import datetime
-from collections.abc import Callable
-from flask import Flask, jsonify, request
+#!/usr/bin/env python3
+"""Flask API for Steam Player Count Tracker."""
 
-# Pointer definition for the main programm
-GetGamesHandler = Callable[[], list[dict]]  # list: [{game_id, game_name}]
-AddGameHandler = Callable[[int], bool]  # game_id, returns feedback
-RemoveGameHandler = Callable[[int], bool]  # game_id, returns feedback
-# [{time, player_count}]
+from collections.abc import Callable
+from datetime import datetime
+
+from flask import Flask, Response, jsonify, request
+
+# Callback definitions for main.py
+GetGamesHandler = Callable[[], list[dict[str, int | str]]]
+AddGameHandler = Callable[[int], bool]
+RemoveGameHandler = Callable[[int], bool]
 GetDataHandler = Callable[[int], list[dict[str, datetime | int]]]
-HealthHandler = Callable[[], bool]  # returns True if healthy
+HealthHandler = Callable[[], bool]
 
 
 class APIApp:
@@ -16,15 +19,27 @@ class APIApp:
 
     def __init__(
         self,
-        on_get_game: GetGamesHandler,
+        on_get_games: GetGamesHandler,
+        on_add_game: AddGameHandler,
+        on_remove_game: RemoveGameHandler,
+        on_get_data: GetDataHandler,
+        on_health: HealthHandler,
     ) -> None:
-        self.app = Flask(__name__)
-        self._on_get_game = on_get_game
 
+        self.app = Flask(__name__)
+
+        # Callbacks from main.py
+        self._on_get_games = on_get_games
+        self._on_add_game = on_add_game
+        self._on_remove_game = on_remove_game
+        self._on_get_data = on_get_data
+        self._on_health = on_health
+
+        # API routes
         self.app.add_url_rule(
-            "/api/get_game/<int:game_id>",
-            "get_game",
-            self.get_game,
+            "/api/get_games",
+            "get_games",
+            self.get_games,
             methods=["GET"],
         )
 
@@ -42,12 +57,12 @@ class APIApp:
             methods=["DELETE"],
         )
 
-        # self.app.add_url_rule(
-        #     "/api/get_count/<int:game_id>",
-        #     "get_count",
-        #     self.get_count,
-        #     methods=["GET"],
-        # )
+        self.app.add_url_rule(
+            "/api/get_data/<int:game_id>",
+            "get_data",
+            self.get_data,
+            methods=["GET"],
+        )
 
         self.app.add_url_rule(
             "/api/health",
@@ -56,80 +71,85 @@ class APIApp:
             methods=["GET"],
         )
 
-    def health(self):
-        """Health check endpoint."""
-        return jsonify(
-            {
-                "status": "success",
-                "message": "API is healthy",
-            }
-        )
+    def get_games(self) -> tuple[Response, int]:
+        """Return all stored games."""
+        games = self._on_get_games()
 
-    def get_game(self, game_id: int):
-        """Return game information."""
-        game_name = self._on_get_game(game_id)
+        return jsonify({
+            "status": "success",
+            "data": games,
+        }), 200
 
-        if game_name == "":
-            return jsonify(
-                {
-                    "status": "error",
-                    "message": "Game not found",
-                    "game_id": game_id,
-                }
-            ), 404
+    def add_game(self) -> tuple[Response, int]:
+        """Add a new game."""
+        data = request.get_json(silent=True)
 
-        return jsonify(
-            {
-                "status": "success",
-                "data": {
-                    "game_id": game_id,
-                    "game_name": game_name,
-                },
-            }
-        )
+        if not isinstance(data, dict) or type(data.get("game_id")) is not int:
+            return jsonify({
+                "status": "error",
+                "message": "Valid game_id is required",
+            }), 400
 
-    # def get_count(self, game_id: int):
-    #     """Return player count."""
-    #     player_count = SteamClient.get_current_player(game_id)
-    #
-    #     if player_count == -1:
-    #         return jsonify(
-    #             {
-    #                 "status": "error",
-    #                 "message": "Game not found",
-    #                 "game_id": game_id,
-    #             }
-    #         ), 404
-    #
-    #     return jsonify(
-    #         {
-    #             "status": "success",
-    #             "data": {
-    #                 "game_id": game_id,
-    #                 "player_count": player_count,
-    #             },
-    #         }
-    #     )
+        game_id = data["game_id"]
 
-    def add_game(self):
-        """Placeholder for adding a game."""
-        return jsonify(
-            {
-                "status": "success",
-                "message": "add_game endpoint",
-            }
-        )
+        if game_id <= 0:
+            return jsonify({
+                "status": "error",
+                "message": "game_id must be positive",
+            }), 400
 
-    def remove_game(self, game_id: int):
-        """Placeholder for removing a game."""
-        return jsonify(
-            {
-                "status": "success",
-                "message": f"remove_game endpoint for {game_id}",
-            }
-        )
+        success = self._on_add_game(game_id)
 
+        if not success:
+            return jsonify({
+                "status": "error",
+                "message": "Game could not be added",
+            }), 409
 
-if __name__ == "__main__":
-    api = APIApp()
-    api.app.run(host="0.0.0.0", port=5000, debug=True)
+        return jsonify({
+            "status": "success",
+            "message": "Game added successfully",
+            "game_id": game_id,
+        }), 201
+
+    def remove_game(self, game_id: int) -> tuple[Response, int]:
+        """Remove a game."""
+        success = self._on_remove_game(game_id)
+
+        if not success:
+            return jsonify({
+                "status": "error",
+                "message": "Game not found",
+                "game_id": game_id,
+            }), 404
+
+        return jsonify({
+            "status": "success",
+            "message": "Game removed successfully",
+            "game_id": game_id,
+        }), 200
+
+    def get_data(self, game_id: int) -> tuple[Response, int]:
+        """Return stored player count data."""
+        data = self._on_get_data(game_id)
+
+        return jsonify({
+            "status": "success",
+            "game_id": game_id,
+            "data": data,
+        }), 200
+
+    def health(self) -> tuple[Response, int]:
+        """Check application health."""
+        healthy = self._on_health()
+
+        if not healthy:
+            return jsonify({
+                "status": "error",
+                "message": "Application is unhealthy",
+            }), 503
+
+        return jsonify({
+            "status": "success",
+            "message": "Application is healthy",
+        }), 200
