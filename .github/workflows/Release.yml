@@ -56,6 +56,7 @@ jobs:
           for component in backend frontend; do
             image="${{ steps.version.outputs.image }}-$component"
             docker build --target runtime \
+              --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
               -t "$image:${{ steps.version.outputs.new }}" \
               -t "$image:latest" \
               "./$component"
