@@ -20,6 +20,20 @@ class DBClient:
         self._dsn: str = dsn
         self._create_tables()
 
+    def healthcheck(self) -> bool:
+        """Check whether the database is reachable and answers queries.
+
+        Returns:
+            True if the database is healthy, otherwise False.
+        """
+        try:
+            with psycopg.connect(self._dsn, connect_timeout=3) as conn:
+                conn.execute("SELECT 1").fetchone()
+        except psycopg.Error as e:
+            logger.error("Database healthcheck failed: %s", e)
+            return False
+        return True
+
     def _db_connect(self) -> psycopg.Connection:
         return psycopg.connect(self._dsn)
 
@@ -159,6 +173,19 @@ class DBClient:
         if not removed:
             logger.error("Game %s does not exist in db.", game_id)
         return removed
+
+    def game_exists(self, game_id: int) -> bool:
+        """Check if a game is stored in the games table.
+
+        Args:
+            game_id: The ID of the Steam game.
+
+        Returns:
+            True if the game exists, otherwise False.
+        """
+        with self._db_connect() as conn, conn.cursor() as cur:
+            cur.execute(t"SELECT 1 FROM games WHERE game_id = {game_id}")
+            return cur.fetchone() is not None
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)

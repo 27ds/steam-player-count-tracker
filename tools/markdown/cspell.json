@@ -9,7 +9,8 @@
         "healthcheck",
         "isready",
         "doku",
-        "pyproject"
+        "pyproject",
+        "healthcheck"
     ],
     "ignorePaths": [
         "__pycache__/**"
