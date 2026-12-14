@@ -1,4 +1,3 @@
-
 """Flask API for Steam Player Count Tracker."""
 
 from collections.abc import Callable

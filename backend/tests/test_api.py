@@ -134,7 +134,6 @@ class TestAPIApp(unittest.TestCase):
 
         response = self.client.get("/api/health")
 
-
         self.assertEqual(response.status_code, 503)
         self.health_callback.assert_called_once_with()
 
