@@ -50,6 +50,7 @@ class SteamClient:
         if requests == {}:
             return -1
         if requests["response"]["result"] != 1:
+        if (requests == {}) or not requests["response"]["result"]:
             return -1
 
         return requests["response"]["player_count"]
