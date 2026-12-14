@@ -40,7 +40,7 @@ backend-unittest-db_client:
 	docker compose -f ./backend/docker-compose.yaml run --rm --no-deps app python -m unittest tests.test_db_client -v
 
 backend-unittest-api:
-	docker compose -f ./backend/docker-compose.yaml run --rm --no-deps app python -m unittest tests.test_api -v	
+	docker compose -f ./backend/docker-compose.yaml run --rm --no-deps app python -m unittest tests.test_api -v
 
 backend-check: backend-format backend-lint backend-typecheck
 

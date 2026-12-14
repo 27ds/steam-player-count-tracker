@@ -4,13 +4,20 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Steam Player Count Tracker</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
     <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
     <header class="topbar">
-        <h1>Steam Player Count Tracker</h1>
+        <div class="brand">
+            <img src="{{ url_for('static', filename='logo.svg') }}" alt="" class="brand__logo">
+            <div>
+                <h1>Steam Player Count Tracker</h1>
+                <span class="brand__by">by Photonware</span>
+            </div>
+        </div>
         <span id="health" class="health health--unknown" title="Backend status">Backend: checking…</span>
     </header>
 
