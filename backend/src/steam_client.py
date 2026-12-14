@@ -67,7 +67,7 @@ class SteamClient:
         base_url: str = "https://store.steampowered.com/api/appdetails"
         params = {"appids": game_id}
         requests: dict = SteamClient._request_data(base_url, params)
-        if requests == {}:
+        if (requests == {}) or (not requests.get(str(game_id), {}).get("success")):
             return ""
         game_name: str = requests[str(game_id)]["data"]["name"]
         return game_name

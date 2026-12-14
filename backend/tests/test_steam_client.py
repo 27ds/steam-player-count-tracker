@@ -59,6 +59,20 @@ class TestSteamClient(unittest.TestCase):
         game_name = SteamClient.get_game_name(game_id)
         self.assertEqual(game_name, "Counter-Strike 2")
 
+    @patch("src.steam_client.requests.get")
+    def test_get_game_name_invalid_id(self, mock_get: MagicMock) -> None:
+        """Invalid ID: Steam answers that success is False, name is empty."""
+        game_id = 999999
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.json.return_value = {
+            str(game_id): {"success": False}
+        }
+        mock_get.return_value = mock_response
+
+        game_name = SteamClient.get_game_name(999999)
+        self.assertEqual(game_name, "")
+
 
 if __name__ == "__main__":
     unittest.main()
