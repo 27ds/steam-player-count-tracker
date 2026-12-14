@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from string.templatelib import Template
 from unittest.mock import MagicMock, patch
 
+import psycopg
 from psycopg import errors
 from psycopg.rows import dict_row
 
@@ -50,6 +51,22 @@ class TestDBClient(unittest.TestCase):
         self.assertEqual(len(sql_calls), 2)
         self.assertIn("CREATE TABLE IF NOT EXISTS games", sql_calls[0])
         self.assertIn("CREATE TABLE IF NOT EXISTS game_infos", sql_calls[1])
+
+    @patch("src.db_client.psycopg.connect")
+    def test_healthcheck_success(self, mock_connect: MagicMock) -> None:
+        """Healthcheck returns True if the database answers."""
+        db, _ = self._create_client(mock_connect)
+
+        self.assertTrue(db.healthcheck())
+
+    @patch("src.db_client.psycopg.connect")
+    def test_healthcheck_failure(self, mock_connect: MagicMock) -> None:
+        """Healthcheck returns False and logs an error if the database is down."""
+        db, _ = self._create_client(mock_connect)
+        mock_connect.side_effect = psycopg.OperationalError("connection refused")
+
+        with self.assertLogs("src.db_client", level="ERROR"):
+            self.assertFalse(db.healthcheck())
 
     @patch("src.db_client.psycopg.connect")
     def test_add_game_success(self, mock_connect: MagicMock) -> None:
@@ -190,6 +207,26 @@ class TestDBClient(unittest.TestCase):
 
         with self.assertLogs("src.db_client", level="ERROR"):
             self.assertFalse(db.remove_game(999999))
+
+    @patch("src.db_client.psycopg.connect")
+    def test_game_exists_true(self, mock_connect: MagicMock) -> None:
+        """Existing game is found."""
+        db, mock_cursor = self._create_client(mock_connect)
+        mock_cursor.fetchone.return_value = (1,)
+
+        self.assertTrue(db.game_exists(730))
+
+        sql, values = self._get_query(mock_cursor.execute.call_args.args[0])
+        self.assertIn("FROM games", sql)
+        self.assertEqual(values, (730,))
+
+    @patch("src.db_client.psycopg.connect")
+    def test_game_exists_false(self, mock_connect: MagicMock) -> None:
+        """Unknown game is not found."""
+        db, mock_cursor = self._create_client(mock_connect)
+        mock_cursor.fetchone.return_value = None
+
+        self.assertFalse(db.game_exists(999999))
 
 if __name__ == "__main__":
     unittest.main()
