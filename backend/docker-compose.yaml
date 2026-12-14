@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       target: runtime
+    user: "1000:1000"
     volumes:
       - .:/app
     working_dir: /app
@@ -12,6 +13,11 @@ services:
       - "5000:5000"
     environment:
         DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/mydb
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
     depends_on:
       db:
         condition: service_healthy
@@ -24,6 +30,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - db_data:/var/lib/postgresql
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
     healthcheck:
       test:
         - CMD-SHELL
