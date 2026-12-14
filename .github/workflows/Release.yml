@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: write   # commit, tag, release
+  packages: write   # push images to ghcr.io
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0   # all tags, needed for release notes
+
+      - name: Calculate new version
+        id: version
+        run: |
+          current=$(tr -d '[:space:]' < version)
+          IFS='.' read -r major minor patch <<< "$current"
+          case "${{ inputs.bump }}" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            patch) patch=$((patch + 1)) ;;
+          esac
+          new="$major.$minor.$patch"
+
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          echo "tag=v$new" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "Release: $current -> $new"
+
+      - name: Run tests
+        run: |
+          make backend-unittest
+          make frontend-unittest
+
+      - name: Build runtime images
+        run: |
+          for component in backend frontend; do
+            image="${{ steps.version.outputs.image }}-$component"
+            docker build --target runtime \
+              -t "$image:${{ steps.version.outputs.new }}" \
+              -t "$image:latest" \
+              "./$component"
+          done
+
+      - name: Commit version and tag
+        run: |
+          echo "${{ steps.version.outputs.new }}" > version
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version
+          git commit -m "chore: release v${{ steps.version.outputs.new }}"
+          git tag "${{ steps.version.outputs.tag }}"
+          git push origin main
+          git push origin "${{ steps.version.outputs.tag }}"
+
+      - name: Push images to GHCR
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for component in backend frontend; do
+            image="${{ steps.version.outputs.image }}-$component"
+            docker push "$image:${{ steps.version.outputs.new }}"
+            docker push "$image:latest"
+          done
+
+      - name: Build release archive
+        id: archive
+        run: |
+          name="steam-player-count-tracker-v${{ steps.version.outputs.new }}"
+          git archive --format=zip --prefix="$name/" -o "$name.zip" HEAD \
+            -- backend frontend Makefile README.md LICENSE version
+          echo "file=$name.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="${{ steps.version.outputs.image }}"
+          version="${{ steps.version.outputs.new }}"
+          gh release create "${{ steps.version.outputs.tag }}" \
+            --title "v$version" \
+            --notes "Docker images: \`$image-backend:$version\`, \`$image-frontend:$version\`" \
+            --generate-notes \
+            "${{ steps.archive.outputs.file }}"
