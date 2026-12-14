@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "Steam-Player-Count-Tracker-Frontend"
+version = "0.1.0"
+description = "Web dashboard that visualizes the player count trends collected by the Steam Player Count Tracker backend."
+requires-python = ">=3.14"
+dependencies = [
+    "requests>=2.31.0",
+    "flask>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.2.0",
+    "pyrefly>=1.4.1",
+    "pytest>=9.2.0"
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.pyrefly]
+strictness = "strict"
+search-path = ["src"]
+
+[tool.pyrefly.errors]
+missing-import = "ignore"
+
+[tool.ruff]
+indent-width = 4
+line-length = 88
+
+[tool.ruff.lint]
+fixable = ["I"]  # I = Imports
+extend-select = [
+    "E", "W",   # pycodestyle (flake8 core)
+    "C90",      # mccabe complexity (flake8 / pylint too-complex)
+    "I",        # isort
+    "N",        # pep8-naming
+    "UP",       # pyupgrade: modern syntax for your target-version
+    "B",        # bugbear
+    "S",        # bandit security checks
+    "DTZ",      # naive datetimes
+    "T20",      # print / pdb left in code
+    "G",        # logging format
+    "RET",      # return-statement hygiene
+    "PL",       # pylint (PLC, PLE, PLR, PLW)
+    "RUF",      # ruff-specific
+    "D",        # pydocstyle: docstrings required
+    "ANN",      # flake8-annotations: type hints required
+]
+ignore = [
+    "PLR2004",  # magic-value comparison: too noisy in practice
+    "D105",     # magic methods (__repr__, __eq__) are self-explanatory
+    "D107",     # __init__ args are documented in the class docstring (Google style)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["api_client", "web"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"   # also disables the D rules that conflict with each other
+
+[tool.ruff.format]
+indent-style = "space"
+quote-style = "double"
+docstring-code-format = true
