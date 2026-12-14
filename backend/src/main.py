@@ -5,7 +5,7 @@ import logging
 import signal
 import threading
 import tomllib
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from pathlib import Path
 from types import FrameType
 
@@ -195,7 +195,8 @@ def main() -> None:
     ).start()
 
     logger.info("Starting websocket")
-    api.app.run(host="0.0.0.0", port=5000, debug=True)
+    # bound inside container to port 5000
+    api.app.run(host="0.0.0.0", port=5000, debug=True)  # noqa: S104
 
 
 if __name__ == "__main__":
