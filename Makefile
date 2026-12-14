@@ -1,4 +1,4 @@
-.PHONY: backend-build backend-up backend-down backend-lint backend-typecheck frontend-build frontend-up frontend-down doku-build doku-lint doku-spellchecking
+.PHONY: backend-build backend-up backend-down backend-lint backend-typecheck frontend-build frontend-build-dev frontend-up frontend-down frontend-shell frontend-format frontend-lint frontend-typecheck frontend-unittest-api_client frontend-unittest-web frontend-check frontend-unittest doku-build doku-lint doku-spellchecking
 
 # ===============================================================
 # BACKEND
@@ -40,7 +40,7 @@ backend-unittest-db_client:
 	docker compose -f ./backend/docker-compose.yaml run --rm --no-deps app python -m unittest tests.test_db_client -v
 
 backend-unittest-api:
-	docker compose -f ./backend/docker-compose.yaml run --rm --no-deps app python -m unittest tests.test_api -v	
+	docker compose -f ./backend/docker-compose.yaml run --rm --no-deps app python -m unittest tests.test_api -v
 
 backend-check: backend-format backend-lint backend-typecheck
 
@@ -52,12 +52,40 @@ backend-unittest: backend-unittest-steam_client backend-unittest-db_client backe
 frontend-build:
 	docker compose -f ./frontend/docker-compose.yaml build
 
+frontend-build-dev:
+	docker compose -f ./frontend/docker-compose.yaml -f ./frontend/docker-compose.dev.yaml build
+
 frontend-up:
 	docker compose -f ./frontend/docker-compose.yaml up -d
 
 frontend-down:
 	docker compose -f ./frontend/docker-compose.yaml down
 
+frontend-shell:
+	docker compose -f ./frontend/docker-compose.yaml run --rm app bash
+
+frontend-format:
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app ruff format src
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app ruff format tests
+
+# EXE002: Windows bind mounts show every file as executable inside docker
+frontend-lint:
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app ruff check src --fix --extend-ignore EXE002
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app ruff check tests --fix --extend-ignore EXE002
+
+frontend-typecheck:
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app pyrefly check src
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app pyrefly check tests
+
+frontend-unittest-api_client:
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app python -m unittest tests.test_api_client -v
+
+frontend-unittest-web:
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app python -m unittest tests.test_web -v
+
+frontend-check: frontend-format frontend-lint frontend-typecheck
+
+frontend-unittest: frontend-unittest-api_client frontend-unittest-web
 
 # ===============================================================
 # DOKU

@@ -2,7 +2,24 @@ services:
   app:
     build:
       context: .
-      # dockerfile: Dockerfile
+      dockerfile: Dockerfile
+      target: runtime
+    user: "1000:1000"
     volumes:
       - .:/app
     working_dir: /app
+    command: python src/main.py
+    ports:
+      - "8080:8080"
+    environment:
+      # lets tests import modules from src/ (same as PYTHONPATH: src in the CI)
+      PYTHONPATH: /app/src
+      # backend publishes port 8000 on the host (see backend/docker-compose.yaml)
+      BACKEND_URL: ${BACKEND_URL:-http://host.docker.internal:8000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M

@@ -1,0 +1,149 @@
+:root {
+    --bg: #171a21;
+    --panel: #1b2838;
+    --panel-2: #2a3f5a;
+    --text: #c7d5e0;
+    --muted: #8f98a0;
+    --accent: #66c0f4;
+    --danger: #d9534f;
+    --ok: #5cb85c;
+    --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+
+/* make the hidden attribute win over display rules like .chart-box .empty */
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: var(--radius);
+    padding: 0.5rem 0.9rem;
+    background: var(--accent);
+    color: #0b1621;
+    font-weight: 600;
+}
+button:hover { filter: brightness(1.1); }
+button.danger { background: var(--danger); color: #fff; }
+
+input {
+    width: 100%;
+    padding: 0.5rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--panel-2);
+    background: var(--bg);
+    color: var(--text);
+}
+
+.muted { color: var(--muted); font-size: 0.9rem; }
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 1.5rem;
+    background: var(--panel);
+    border-bottom: 1px solid var(--panel-2);
+}
+.topbar h1 { margin: 0; font-size: 1.3rem; line-height: 1.2; }
+
+.brand { display: flex; align-items: center; gap: 0.75rem; }
+.brand__logo { width: 40px; height: 40px; }
+.brand__by { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.05em; }
+
+.health { font-size: 0.85rem; padding: 0.25rem 0.6rem; border-radius: 999px; }
+.health--ok { background: rgba(92, 184, 92, 0.2); color: var(--ok); }
+.health--error { background: rgba(217, 83, 79, 0.2); color: var(--danger); }
+.health--unknown { background: var(--panel-2); color: var(--muted); }
+
+.layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    flex: 1;
+    min-height: 0;
+}
+
+.sidebar {
+    background: var(--panel);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    overflow: hidden;
+}
+
+.add-form label { display: block; font-size: 0.85rem; margin-bottom: 0.3rem; color: var(--muted); }
+.add-form__row { display: flex; gap: 0.5rem; }
+
+.game-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+.game-list li {
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.game-list li:hover { background: var(--panel-2); }
+.game-list li.active { background: var(--accent); color: #0b1621; }
+.game-list li .muted { font-size: 0.75rem; }
+.game-list li.active .muted { color: #0b1621; }
+
+.content { padding: 1.5rem; overflow-y: auto; }
+
+.empty { color: var(--muted); text-align: center; padding: 3rem 1rem; }
+
+.detail__head { display: flex; justify-content: space-between; align-items: flex-start; }
+.detail__head h2 { margin: 0 0 0.3rem; }
+.detail__head a { color: var(--accent); }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+.stat { background: var(--panel); padding: 1rem; border-radius: var(--radius); }
+.stat__label { display: block; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+.stat__value { font-size: 1.6rem; font-weight: 700; color: #fff; }
+
+.ranges { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.ranges button { background: var(--panel-2); color: var(--text); }
+.ranges button.active { background: var(--accent); color: #0b1621; }
+
+.chart-box {
+    position: relative;
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 1rem;
+    height: 420px;
+}
+.chart-box .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+
+.toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--panel-2);
+    padding: 0.8rem 1.2rem;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.toast--error { background: var(--danger); color: #fff; }
+
+@media (max-width: 800px) {
+    body { height: auto; }
+    .layout { grid-template-columns: 1fr; }
+    .game-list { max-height: 240px; }
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Steam Player Count Tracker</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <img src="{{ url_for('static', filename='logo.svg') }}" alt="" class="brand__logo">
+            <div>
+                <h1>Steam Player Count Tracker</h1>
+                <span class="brand__by">by Photonware</span>
+            </div>
+        </div>
+        <span id="health" class="health health--unknown" title="Backend status">Backend: checking…</span>
+    </header>
+
+    <main class="layout">
+        <aside class="sidebar">
+            <form id="add-form" class="add-form">
+                <label for="add-input">Track a game (Steam app ID)</label>
+                <div class="add-form__row">
+                    <input id="add-input" type="number" min="1" placeholder="e.g. 730" required>
+                    <button type="submit">Add</button>
+                </div>
+            </form>
+
+            <input id="search" class="search" type="search" placeholder="Filter games…">
+            <ul id="game-list" class="game-list"></ul>
+        </aside>
+
+        <section class="content">
+            <div id="empty" class="empty">Select a game on the left.</div>
+
+            <div id="detail" class="detail" hidden>
+                <div class="detail__head">
+                    <div>
+                        <h2 id="game-title"></h2>
+                        <a id="game-link" class="muted" target="_blank" rel="noopener"></a>
+                    </div>
+                    <button id="remove-btn" class="danger">Remove game</button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat"><span class="stat__label">Current</span><span id="stat-current" class="stat__value">–</span></div>
+                    <div class="stat"><span class="stat__label">Peak</span><span id="stat-peak" class="stat__value">–</span></div>
+                    <div class="stat"><span class="stat__label">Average</span><span id="stat-avg" class="stat__value">–</span></div>
+                    <div class="stat"><span class="stat__label">Data points</span><span id="stat-count" class="stat__value">–</span></div>
+                </div>
+
+                <div class="ranges" id="ranges">
+                    <button data-range="86400000">24h</button>
+                    <button data-range="604800000">7 days</button>
+                    <button data-range="2592000000">30 days</button>
+                    <button data-range="0" class="active">All</button>
+                </div>
+
+                <div class="chart-box">
+                    <canvas id="chart"></canvas>
+                    <div id="no-data" class="empty" hidden>No data for this timeframe yet.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+</body>
+</html>

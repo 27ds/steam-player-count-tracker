@@ -195,8 +195,8 @@ def main() -> None:
     ).start()
 
     logger.info("Starting websocket")
-    # bound inside container to port 5000
-    api.app.run(host="0.0.0.0", port=5000, debug=True)  # noqa: S104
+    # bound inside container to port 8000
+    api.app.run(host="0.0.0.0", port=8000, debug=True)  # noqa: S104
 
 
 if __name__ == "__main__":
