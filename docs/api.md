@@ -26,9 +26,6 @@ health. Business logic is provided through callbacks from `main.py`.
 | `/api/get_data/<int:game_id>` | GET | `game_id` (int) | `200` | – | Returns stored player count data for a `game_id`. |
 | `/api/health` | GET | – | `200` | `503` | Checks application health. |
 
-> **Note:** The table reflects the methods registered in the supplied code.
-> Both `add_game` and `remove_game` currently use GET.
-
 ## 1. Get Games
 
 **Request:** `GET /api/get_games`  
@@ -191,7 +188,7 @@ database and Steam client.
 Run from the `backend` directory, with dependencies installed and the repository’s Python import path configured:
 
 ```bash
-PYTHONPATH=. python3 -m unittest tests.test_api -v
+make backend-unittest-api
 ```
 
 **Test implementation note:** The provided invalid-ID test expects `400` for `/api/add_game/0`.
