@@ -46,13 +46,10 @@ class SteamClient:
         )
         params = {"appid": game_id}
         requests: dict = SteamClient._request_data(base_url, params)
-        # feedback: {'response': {'player_count': 9396, 'result': 1}}
-        if requests == {}:
+        if (requests == {}) or (requests.get("response", {}).get("result") != 1):
             return -1
-        if (requests == {}) or (requests.get("response"), {}).get("result") != 1):
-            return -1
-
-        return requests["response"]["player_count"]
+        player_count: int = requests["response"]["player_count"]
+        return player_count
 
     @staticmethod
     def get_game_name(game_id: int) -> str:
