@@ -83,6 +83,4 @@ class WebApp:
 
     def handle_backend_error(self, error: BackendError) -> tuple[Response, int]:
         """Convert backend errors into JSON responses."""
-        return jsonify(
-            {"status": "error", "message": error.message}
-        ), error.status_code
+        return jsonify({"status": "error", "message": error.message}), error.status_code
