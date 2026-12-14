@@ -5,8 +5,10 @@ import os
 from datetime import UTC, datetime
 
 import psycopg
+from psycopg import errors
 from psycopg.rows import dict_row
 
+logger = logging.getLogger(__name__)
 
 class DBClient:
     """Database client which interacts with the PostgreSQL Database."""
@@ -50,19 +52,28 @@ class DBClient:
                 """
             )
 
-    def add_game(self, game_id: int, game_name: str) -> None:
+    def add_game(self, game_id: int, game_name: str) -> bool:
         """Add a game to the games table.
 
         Args:
             game_id: The ID of the Steam game.
             game_name: The name of the Steam game.
 
+        Returns:
+            True if the game was added, False if it already existed in the DB.
         """
         with self._db_connect() as conn, conn.cursor() as cur:
             cur.execute(
                 t"INSERT INTO games (game_id, game_name) "
                 t"VALUES ({game_id}, {game_name})"
+                t"ON CONFLICT (game_id) DO NOTHING"
             )
+            added = cur.rowcount == 1
+
+        if not added:
+            logger.info("Game %s: %s already exists in db.", game_id, game_name)
+
+        return added
 
     def get_games(self) -> list[dict[str, int | str]]:
         """Get all games from the games table.
@@ -76,7 +87,7 @@ class DBClient:
 
     def add_data(
         self, game_id: int, player_count: int, time: datetime | None = None
-    ) -> None:
+    ) -> bool:
         """Add a player count for a game to the game_infos table.
 
         Args:
@@ -85,21 +96,29 @@ class DBClient:
                 (failed Steam requests) are ignored.
             time: When the player count was measured. If None, the database
                 sets the current time (UTC) automatically.
+
+        Returns:
+            True if data was added, otherwise False (e.g. if player_count was negative).
         """
         if player_count < 0:
-            return
+            return False
 
-        with self._db_connect() as conn, conn.cursor() as cur:
-            if time is None:
-                cur.execute(
-                    t"INSERT INTO game_infos (game_id, player_count) "
-                    t"VALUES ({game_id}, {player_count})"
-                )
-            else:
-                cur.execute(
-                    t"INSERT INTO game_infos (game_id, time, player_count) "
-                    t"VALUES ({game_id}, {time}, {player_count})"
-                )
+        try:
+            with self._db_connect() as conn, conn.cursor() as cur:
+                if time is None:
+                    cur.execute(
+                        t"INSERT INTO game_infos (game_id, player_count) "
+                        t"VALUES ({game_id}, {player_count})"
+                    )
+                else:
+                    cur.execute(
+                        t"INSERT INTO game_infos (game_id, time, player_count) "
+                        t"VALUES ({game_id}, {time}, {player_count})"
+                    )
+        except errors.ForeignKeyViolation:
+            logger.info("Cannot add data: game %s does not exist.", game_id)
+
+        return True
 
     def get_data(self, game_id: int) -> list[dict[str, datetime | int]]:
         """Get game data ex. a player count for a game, from the game_infos table.
@@ -108,6 +127,9 @@ class DBClient:
             game_id: The ID of the Steam game.
             player_count: The current player count. Negative values
                 (failed Steam requests) are ignored.
+
+        Returns:
+            A list of game data, e.g. [{"time": datetime(...), "player_count": 9396}].
         """
         with self._db_connect() as conn, conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
@@ -116,11 +138,14 @@ class DBClient:
             )
             return cur.fetchall()
 
-    def remove_game(self, game_id: int) -> None:
+    def remove_game(self, game_id: int) -> bool:
         """Remove a game and all its game infos ex. player count.
 
         Args:
             game_id: The ID of the Steam game.
+
+        Returns:
+            True if the game was removed, False if it did not exist in the DB.
 
         It is enough to just delete it from the games table because it
         was created with ON DELETE CASCADE so it deletes the game infos ex. player count
@@ -128,11 +153,14 @@ class DBClient:
         """
         with self._db_connect() as conn, conn.cursor() as cur:
             cur.execute(t"DELETE FROM games WHERE game_id = {game_id}")
+            removed = cur.rowcount == 1
 
+        if not removed:
+            logger.info("Game %s does not exist in db.", game_id)
+        return removed
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    logger = logging.getLogger(__name__)
 
     # local test
     game_id = 526870  # Satisfactory
