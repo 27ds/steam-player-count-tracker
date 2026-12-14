@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from string.templatelib import Template
 from unittest.mock import MagicMock, patch
 
+from psycopg import errors
 from psycopg.rows import dict_row
 
 from src.db_client import DBClient
@@ -54,12 +55,23 @@ class TestDBClient(unittest.TestCase):
     def test_add_game_success(self, mock_connect: MagicMock) -> None:
         """Game is inserted into the games table."""
         db, mock_cursor = self._create_client(mock_connect)
+        mock_cursor.rowcount = 1
 
-        db.add_game(730, "Counter-Strike 2")
+        self.assertTrue(db.add_game(730, "Counter-Strike 2"))
 
         sql, values = self._get_query(mock_cursor.execute.call_args.args[0])
         self.assertIn("INSERT INTO games", sql)
+        self.assertIn("ON CONFLICT (game_id) DO NOTHING", sql)
         self.assertEqual(values, (730, "Counter-Strike 2"))
+
+    @patch("src.db_client.psycopg.connect")
+    def test_add_game_duplicate(self, mock_connect: MagicMock) -> None:
+        """Existing game is not added again and an error is logged."""
+        db, mock_cursor = self._create_client(mock_connect)
+        mock_cursor.rowcount = 0
+
+        with self.assertLogs("src.db_client", level="ERROR"):
+            self.assertFalse(db.add_game(730, "Counter-Strike 2"))
 
     @patch("src.db_client.psycopg.connect")
     def test_add_data_with_time(self, mock_connect: MagicMock) -> None:
@@ -67,7 +79,7 @@ class TestDBClient(unittest.TestCase):
         db, mock_cursor = self._create_client(mock_connect)
         measured_at = datetime(2026, 11, 24, 9, 0, tzinfo=UTC)
 
-        db.add_data(730, 5000, measured_at)
+        self.assertTrue(db.add_data(730, 5000, measured_at))
 
         sql, values = self._get_query(mock_cursor.execute.call_args.args[0])
         self.assertIn("INSERT INTO game_infos (game_id, time, player_count)", sql)
@@ -108,7 +120,7 @@ class TestDBClient(unittest.TestCase):
         """Player count is inserted into the game_infos table."""
         db, mock_cursor = self._create_client(mock_connect)
 
-        db.add_data(730, 5000)
+        self.assertTrue(db.add_data(730, 5000))
 
         sql, values = self._get_query(mock_cursor.execute.call_args.args[0])
         self.assertIn("INSERT INTO game_infos", sql)
@@ -119,9 +131,18 @@ class TestDBClient(unittest.TestCase):
         """-1 from a failed steam request is not stored."""
         db, mock_cursor = self._create_client(mock_connect)
 
-        db.add_data(730, -1)
+        self.assertFalse(db.add_data(730, -1))
 
         mock_cursor.execute.assert_not_called()
+
+    @patch("src.db_client.psycopg.connect")
+    def test_add_data_unknown_game(self, mock_connect: MagicMock) -> None:
+        """Adding data for an unknown game logs an error instead of crashing."""
+        db, mock_cursor = self._create_client(mock_connect)
+        mock_cursor.execute.side_effect = errors.ForeignKeyViolation()
+
+        with self.assertLogs("src.db_client", level="ERROR"):
+            self.assertFalse(db.add_data(999999, 100))
 
     @patch("src.db_client.psycopg.connect")
     def test_get_data_success(self, mock_connect: MagicMock) -> None:
@@ -153,13 +174,22 @@ class TestDBClient(unittest.TestCase):
     def test_remove_game_success(self, mock_connect: MagicMock) -> None:
         """Game is deleted from the games table."""
         db, mock_cursor = self._create_client(mock_connect)
+        mock_cursor.rowcount = 1
 
-        db.remove_game(730)
+        self.assertTrue(db.remove_game(730))
 
         sql, values = self._get_query(mock_cursor.execute.call_args.args[0])
         self.assertIn("DELETE FROM games", sql)
         self.assertEqual(values, (730,))
 
+    @patch("src.db_client.psycopg.connect")
+    def test_remove_game_not_existing(self, mock_connect: MagicMock) -> None:
+        """Removing an unknown game logs an error instead of crashing."""
+        db, mock_cursor = self._create_client(mock_connect)
+        mock_cursor.rowcount = 0
+
+        with self.assertLogs("src.db_client", level="ERROR"):
+            self.assertFalse(db.remove_game(999999))
 
 if __name__ == "__main__":
     unittest.main()
