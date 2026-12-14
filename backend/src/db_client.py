@@ -65,13 +65,13 @@ class DBClient:
         with self._db_connect() as conn, conn.cursor() as cur:
             cur.execute(
                 t"INSERT INTO games (game_id, game_name) "
-                t"VALUES ({game_id}, {game_name})"
+                t"VALUES ({game_id}, {game_name}) "
                 t"ON CONFLICT (game_id) DO NOTHING"
             )
             added = cur.rowcount == 1
 
         if not added:
-            logger.info("Game %s: %s already exists in db.", game_id, game_name)
+            logger.error("Game %s: %s already exists in db.", game_id, game_name)
 
         return added
 
@@ -116,7 +116,8 @@ class DBClient:
                         t"VALUES ({game_id}, {time}, {player_count})"
                     )
         except errors.ForeignKeyViolation:
-            logger.info("Cannot add data: game %s does not exist.", game_id)
+            logger.error("Cannot add data: game %s does not exist.", game_id)
+            return False
 
         return True
 
@@ -156,7 +157,7 @@ class DBClient:
             removed = cur.rowcount == 1
 
         if not removed:
-            logger.info("Game %s does not exist in db.", game_id)
+            logger.error("Game %s does not exist in db.", game_id)
         return removed
 
 if __name__ == "__main__":
