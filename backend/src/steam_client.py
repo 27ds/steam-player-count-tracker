@@ -49,7 +49,7 @@ class SteamClient:
         # feedback: {'response': {'player_count': 9396, 'result': 1}}
         if requests == {}:
             return -1
-        if requests["response"]["result"] != 1:
+        if (requests == {}) or (requests.get("response"), {}).get("result") != 1):
         if (requests == {}) or not requests["response"]["result"]:
             return -1
 
