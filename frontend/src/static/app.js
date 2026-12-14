@@ -148,9 +148,14 @@ function renderChart(points) {
     }
 
     const data = points.map((p) => ({ x: p.t, y: p.y }));
+    // x-axis exactly from first to last data point (no empty space)
+    const xMin = data.length ? data[0].x : undefined;
+    const xMax = data.length ? data[data.length - 1].x : undefined;
 
     if (state.chart) {
         state.chart.data.datasets[0].data = data;
+        state.chart.options.scales.x.min = xMin;
+        state.chart.options.scales.x.max = xMax;
         state.chart.update("none");
         return;
     }
@@ -187,6 +192,8 @@ function renderChart(points) {
             scales: {
                 x: {
                     type: "linear",
+                    min: xMin,
+                    max: xMax,
                     ticks: {
                         color: "#8f98a0",
                         maxTicksLimit: 8,

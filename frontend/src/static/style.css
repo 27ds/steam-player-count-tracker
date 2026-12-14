@@ -12,6 +12,9 @@
 
 * { box-sizing: border-box; }
 
+/* make the hidden attribute win over display rules like .chart-box .empty */
+[hidden] { display: none !important; }
+
 body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
