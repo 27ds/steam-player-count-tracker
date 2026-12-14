@@ -10,7 +10,9 @@
         "isready",
         "doku",
         "pyproject",
-        "healthcheck"
+        "healthcheck",
+        "PYTHONPATH",
+        "jsonify"
     ],
     "ignorePaths": [
         "__pycache__/**"
