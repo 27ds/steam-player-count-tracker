@@ -1,0 +1,11 @@
+# Config for the Steam-Player-Count-Tracker frontend
+
+[backend]
+# overridden by the BACKEND_URL environment variable
+url = "http://localhost:8000"
+# Zeit in s
+timeout = 5.0
+
+[server]
+port = 8080
+debug = false

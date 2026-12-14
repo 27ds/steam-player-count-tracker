@@ -1,4 +1,4 @@
-.PHONY: backend-build backend-up backend-down backend-lint backend-typecheck frontend-build frontend-up frontend-down doku-build doku-lint doku-spellchecking
+.PHONY: backend-build backend-up backend-down backend-lint backend-typecheck frontend-build frontend-build-dev frontend-up frontend-down frontend-shell frontend-format frontend-lint frontend-typecheck frontend-unittest frontend-check doku-build doku-lint doku-spellchecking
 
 # ===============================================================
 # BACKEND
@@ -55,8 +55,28 @@ frontend-build:
 frontend-up:
 	docker compose -f ./frontend/docker-compose.yaml up -d
 
+frontend-build-dev:
+	docker compose -f ./frontend/docker-compose.yaml -f ./frontend/docker-compose.dev.yaml build
+
 frontend-down:
 	docker compose -f ./frontend/docker-compose.yaml down
+
+frontend-shell:
+	docker compose -f ./frontend/docker-compose.yaml run --rm app bash
+
+frontend-format:
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app ruff format src tests
+
+frontend-lint:
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app ruff check src tests --fix
+
+frontend-typecheck:
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app pyrefly check src tests
+
+frontend-unittest:
+	docker compose -f ./frontend/docker-compose.yaml run --rm --no-deps app pytest tests -v
+
+frontend-check: frontend-format frontend-lint frontend-typecheck
 
 
 # ===============================================================
