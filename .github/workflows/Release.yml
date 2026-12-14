@@ -62,6 +62,15 @@ jobs:
               "./$component"
           done
 
+      - name: Push images to GHCR
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for component in backend frontend; do
+            image="${{ steps.version.outputs.image }}-$component"
+            docker push "$image:${{ steps.version.outputs.new }}"
+            docker push "$image:latest"
+          done
+
       - name: Commit version and tag
         run: |
           git config user.name "github-actions[bot]"
@@ -72,15 +81,6 @@ jobs:
           git commit -m "chore: release v${{ steps.version.outputs.new }}"
           git tag "${{ steps.version.outputs.tag }}"
           git push origin "${{ steps.version.outputs.tag }}"
-
-      - name: Push images to GHCR
-        run: |
-          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          for component in backend frontend; do
-            image="${{ steps.version.outputs.image }}-$component"
-            docker push "$image:${{ steps.version.outputs.new }}"
-            docker push "$image:latest"
-          done
 
       - name: Build release archive
         id: archive
