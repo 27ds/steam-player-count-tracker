@@ -133,14 +133,16 @@ class HandleAPI:
         """
         return self.db.get_data(game_id)
 
-    def healt_check(self) -> bool:
+    def health_check(self) -> bool:
         """Try to read DB for health check.
 
         Returns:
-            bool: status if the program is healthy.
+            bool: status if the database answers.
         """
-        # TODO: add health_check
-        return True
+        healthy = self.db.healthcheck()
+        if not healthy:
+            logger.warning("Health check failed: database not reachable")
+        return healthy
 
 
 def main() -> None:
@@ -171,7 +173,7 @@ def main() -> None:
         handle_api.add_game,
         handle_api.remove_game,
         handle_api.get_data,
-        handle_api.healt_check,
+        handle_api.health_check,
     )
 
     logger.info("API initialized")

@@ -1,4 +1,4 @@
-.PHONY: backend-build backend-up backend-down backend-lint backend-typecheck frontend-build frontend-build-dev frontend-up frontend-down frontend-shell frontend-format frontend-lint frontend-typecheck frontend-unittest-api_client frontend-unittest-web frontend-check frontend-unittest doku-build doku-lint doku-spellchecking
+.PHONY: backend-build backend-build-dev backend-up backend-down backend-shell backend-init_default_games backend-format backend-lint backend-typecheck backend-unittest-steam_client backend-unittest-db_client backend-unittest-api backend-unittest-main backend-check backend-unittest frontend-build frontend-build-dev frontend-up frontend-down frontend-shell frontend-format frontend-lint frontend-typecheck frontend-unittest-api_client frontend-unittest-web frontend-check frontend-unittest doku-build doku-lint doku-spellchecking doku-check
 
 # ===============================================================
 # BACKEND
@@ -42,9 +42,12 @@ backend-unittest-db_client:
 backend-unittest-api:
 	docker compose -f ./backend/docker-compose.yaml run --rm --no-deps app python -m unittest tests.test_api -v
 
+backend-unittest-main:
+	docker compose -f ./backend/docker-compose.yaml run --rm --no-deps -e PYTHONPATH=src app python -m unittest tests.test_main -v
+
 backend-check: backend-format backend-lint backend-typecheck
 
-backend-unittest: backend-unittest-steam_client backend-unittest-db_client backend-unittest-api
+backend-unittest: backend-unittest-steam_client backend-unittest-db_client backend-unittest-api backend-unittest-main
 
 # ===============================================================
 # FRONTEND
