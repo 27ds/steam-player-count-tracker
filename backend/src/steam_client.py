@@ -48,8 +48,7 @@ class SteamClient:
         requests: dict = SteamClient._request_data(base_url, params)
         if (requests == {}) or (requests.get("response", {}).get("result") != 1):
             return -1
-        player_count: int = requests["response"]["player_count"]
-        return player_count
+        return requests["response"]["player_count"]
 
     @staticmethod
     def get_game_name(game_id: int) -> str:
@@ -66,8 +65,7 @@ class SteamClient:
         requests: dict = SteamClient._request_data(base_url, params)
         if (requests == {}) or (not requests.get(str(game_id), {}).get("success")):
             return ""
-        game_name: str = requests[str(game_id)]["data"]["name"]
-        return game_name
+        return requests[str(game_id)]["data"]["name"]
 
 
 if __name__ == "__main__":
