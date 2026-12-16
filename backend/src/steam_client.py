@@ -46,12 +46,8 @@ class SteamClient:
         )
         params = {"appid": game_id}
         requests: dict = SteamClient._request_data(base_url, params)
-        # feedback: {'response': {'player_count': 9396, 'result': 1}}
-        if requests == {}:
+        if (requests == {}) or (requests.get("response", {}).get("result") != 1):
             return -1
-        if requests["response"]["result"] != 1:
-            return -1
-
         return requests["response"]["player_count"]
 
     @staticmethod
@@ -67,10 +63,9 @@ class SteamClient:
         base_url: str = "https://store.steampowered.com/api/appdetails"
         params = {"appids": game_id}
         requests: dict = SteamClient._request_data(base_url, params)
-        if requests == {}:
+        if (requests == {}) or (not requests.get(str(game_id), {}).get("success")):
             return ""
-        game_name: str = requests[str(game_id)]["data"]["name"]
-        return game_name
+        return requests[str(game_id)]["data"]["name"]
 
 
 if __name__ == "__main__":
