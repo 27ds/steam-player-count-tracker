@@ -5,6 +5,9 @@ import threading
 import time
 from datetime import UTC, datetime
 
+from db_client import DBClient
+from steam_client import SteamClient
+
 logger = logging.getLogger(__name__)
 
 
@@ -15,11 +18,19 @@ class DataGrabber:
         update_intervall: time betwenn updates
     """
 
-    def __init__(self, stop_event: threading.Event, update_intervall: int) -> None:
+    def __init__(
+        self,
+        stop_event: threading.Event,
+        db: DBClient,
+        update_intervall: int,
+        sync_target: int = 60,
+        seafti_delay: int = 15,
+    ) -> None:
+        self._db = db
         self.stop_event = stop_event
         self.update_intervall: int = update_intervall
-        self.sync_target = 5
-        self.seafti_delay = 5  # wait time after the api calls
+        self.sync_target = sync_target
+        self.seafti_delay = seafti_delay  # wait time after the api calls
 
     def _time_sync(self) -> None:
         """Wait for the corect time to start.
@@ -37,8 +48,34 @@ class DataGrabber:
                 "Data grabber startet at %s", datetime.now(UTC).strftime("%H:%M:%S")
             )
 
-    def _do_som_work(self) -> None:
-        print(f"got work at: {datetime.now().strftime('%H:%M:%S')}")
+    def _get_stored_game_ids(self) -> list[int]:
+        """Get all game_ids from the DB.
+
+        Args:
+            db: db_client instance.
+
+        Returns:
+            list[int]: A list with game_ids.
+
+        """
+        stored_games: list[int] = []
+        for game in self._db.get_games():
+            stored_games.append(int(game["game_id"]))
+        return stored_games
+
+    def _update_game_counts(self) -> None:
+        """Get player count from API for eatch game and update DB."""
+        # Use same timestamp to avoid different columns
+        time_stamp = datetime.now(UTC)
+
+        stored_games_ids = self._get_stored_game_ids()
+        for game_id in stored_games_ids:
+            current_player_count = SteamClient.get_current_player_count(game_id)
+            self._db.add_data(game_id, current_player_count, time_stamp)
+            # 1s timeout to avoid "HTTP 429 (Too Many Requests)"
+            if self.stop_event.wait(timeout=1):
+                break
+        logger.info("Updated %s games.", len(stored_games_ids))
 
     def _time_handler(self) -> None:
         """Handle the sleep time.
@@ -52,7 +89,7 @@ class DataGrabber:
 
         while not self.stop_event.is_set():
             start_time = time.monotonic()
-            self._do_som_work()
+            self._update_game_counts()
             if self.stop_event.wait(timeout=self.seafti_delay):
                 break
 
@@ -68,8 +105,6 @@ class DataGrabber:
             if self.stop_event.wait(timeout=sleep_time):
                 break
 
-        print("aaa")
-
     def start(self) -> None:
         """Start the DataGrabber in a own Thread."""
         threading.Thread(
@@ -77,17 +112,3 @@ class DataGrabber:
             args=(),
             daemon=True,
         ).start()
-
-
-if __name__ == "__main__":
-    # local test
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-    )
-    stop_event = threading.Event()
-    data_grabber = DataGrabber(stop_event, 15)
-    data_grabber.start()
-
-    input("press enter to stop: ")
-    stop_event.set()
