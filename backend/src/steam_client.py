@@ -66,15 +66,3 @@ class SteamClient:
         if (requests == {}) or (not requests.get(str(game_id), {}).get("success")):
             return ""
         return requests[str(game_id)]["data"]["name"]
-
-
-if __name__ == "__main__":
-    # local test
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-    )
-    game_id = 526870  # Satisfactory
-    current_player_count: int = SteamClient.get_current_player_count(game_id)
-    game_name: str = SteamClient.get_game_name(game_id)
-    logger.info("Game: %s, current player: %s", game_name, current_player_count)

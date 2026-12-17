@@ -55,8 +55,9 @@ class HandleAPI:
 
         game_name: str = SteamClient.get_game_name(game_id)
         if not game_name:
-            logger.warning("Game %s not found in Steam, game therefore not added",
-            game_id)
+            logger.warning(
+                "Game %s not found in Steam, game therefore not added", game_id
+            )
             return False
         self.db.add_game(game_id, game_name)
         logger.info("Added Game %s: %s to db.", game_id, game_name)
