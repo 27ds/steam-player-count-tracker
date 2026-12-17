@@ -65,9 +65,7 @@ class TestSteamClient(unittest.TestCase):
         game_id = 999999
         mock_response = MagicMock()
         mock_response.status_code = 200
-        mock_response.json.return_value = {
-            str(game_id): {"success": False}
-        }
+        mock_response.json.return_value = {str(game_id): {"success": False}}
         mock_get.return_value = mock_response
 
         game_name = SteamClient.get_game_name(999999)
