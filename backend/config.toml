@@ -1,7 +1,7 @@
 # Config for the Steam-Player-Count-Tracker
 
 # zeit in s
-update_intervall = 120
+update_interval = 120
 
 [games]
 init_default_list = true

@@ -15,28 +15,28 @@ class DataGrabber:
     """Start a thread which gets data from Steam API in an interval.
 
     Args:
-        update_intervall: Time between updates.
+        update_interval: Time between updates.
     """
 
     def __init__(
         self,
         stop_event: threading.Event,
         db: DBClient,
-        update_intervall: int,
+        update_interval: int,
         sync_target: int = 60,
-        seafti_delay: int = 15,
+        safety_delay: int = 15,
     ) -> None:
         self._db = db
         self.stop_event = stop_event
-        self.update_intervall: int = update_intervall
+        self.update_interval: int = update_interval
         self.sync_target = sync_target
-        self.seafti_delay = seafti_delay  # Wait time after the API calls
+        self.safety_delay = safety_delay  # Wait time after the API calls
 
     def _time_sync(self) -> None:
         """Wait for the correct time to start.
 
         e.g. sync_target = 60 means the timer starts at full minute.
-        or sync_target = 60*5 with 5 min update_intervall gets data at
+        or sync_target = 60*5 with 5 min update_interval gets data at
         17:00, 17:05, 17:10, ...
         """
         now = time.time()
@@ -81,7 +81,7 @@ class DataGrabber:
         """Handle the sleep time.
 
         If a request goes longer than the update intervall:
-        update_time > update_intervall -> the handler automatically skips and waits
+        update_time > update_interval -> the handler automatically skips and waits
         for the next timeslot
         """
         self._time_sync()
@@ -90,18 +90,18 @@ class DataGrabber:
         while not self.stop_event.is_set():
             start_time = time.monotonic()
             self._update_game_counts()
-            if self.stop_event.wait(timeout=self.seafti_delay):
+            if self.stop_event.wait(timeout=self.safety_delay):
                 break
 
             finish_time = time.monotonic()
-            prosses_time: float = finish_time - start_time
-            if prosses_time > self.update_intervall:
+            process_time: float = finish_time - start_time
+            if process_time > self.update_interval:
                 logger.warning(
                     "API readout took too long: %s s. "
                     "Maybe too many games or bad connection. Skip next measure.",
-                    int(prosses_time) - self.seafti_delay,
+                    int(process_time) - self.safety_delay,
                 )
-            sleep_time = self.update_intervall - (prosses_time % self.update_intervall)
+            sleep_time = self.update_interval - (process_time % self.update_interval)
             if self.stop_event.wait(timeout=sleep_time):
                 break
 

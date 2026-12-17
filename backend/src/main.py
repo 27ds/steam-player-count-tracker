@@ -93,7 +93,7 @@ class HandleAPI:
         """
         return self.db.get_data(game_id)
 
-    def healtcheck(self) -> bool:
+    def healthcheck(self) -> bool:
         """Try to read DB for health check.
 
         Returns:
@@ -103,17 +103,17 @@ class HandleAPI:
 
 
 def init_env_var() -> dict[str, str | None]:
-    """Init envirement varibale.
+    """Init environment variable.
 
     Returns:
-        env_vars: dict with all envirement variables.
+        env_vars: dict with all environment variables.
     """
     env_vars = {}  # as dict for later expansion e.g. api key, etc.
     env_vars["dsn"] = os.environ.get("DATABASE_URL")
     if None in env_vars.values():
-        logger.error("Envirement Variables not set! (Look at readme for help.)")
+        logger.error("Environment variables not set! (Look at readme for help.)")
         sys.exit(1)
-    logger.info("Envirement variables Loadet")
+    logger.info("Environment variables loaded")
     return env_vars
 
 
@@ -121,7 +121,7 @@ def init_config() -> dict[str, Any]:
     """Load the config.
 
     Returns:
-        config: dict mit den parametern aus config.toml
+        config: dict mit den Parametern aus config.toml
     """
     script_dir = Path(__file__).resolve().parent
     config_path = script_dir.parent / "config.toml"
@@ -131,12 +131,12 @@ def init_config() -> dict[str, Any]:
             config = tomllib.load(config_file)
         logger.info("Read Config")
     except FileNotFoundError:
-        logger.error("Config coudent be found.")
+        logger.error("Config couldn't be found.")
         sys.exit(1)
     except tomllib.TOMLDecodeError:
         logger.error("Config has a format error.")
         sys.exit(1)
-    logger.info("Config Successfully Loadet.")
+    logger.info("Config successfully loaded.")
 
     return config
 
@@ -165,7 +165,7 @@ def main() -> None:
         handle_api.add_game,
         handle_api.remove_game,
         handle_api.get_data,
-        handle_api.healtcheck,
+        handle_api.healthcheck,
     )
 
     logger.info("API initialized")
@@ -179,7 +179,7 @@ def main() -> None:
             "Successfully added %s games", len(config["games"]["default_game_id_list"])
         )
 
-    data_grabber = DataGrabber(stop_event, db, config["update_intervall"])
+    data_grabber = DataGrabber(stop_event, db, config["update_interval"])
     data_grabber.start()
 
     logger.info("Starting websocket")
