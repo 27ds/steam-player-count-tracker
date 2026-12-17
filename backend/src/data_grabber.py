@@ -26,11 +26,11 @@ class DataGrabber:
         sync_target: int,
         safety_delay: int,
     ) -> None:
-        self._db = db
-        self.stop_event = stop_event
+        self._db: DBClient = db
+        self.stop_event: threading.Event = stop_event
         self.update_interval: int = update_interval
-        self.sync_target = sync_target
-        self.safety_delay = safety_delay  # Wait time after the API calls
+        self.sync_target: int = sync_target
+        self.safety_delay: int = safety_delay  # Wait time after the API calls
 
     def _time_sync(self) -> None:
         """Wait for the correct time to start.
@@ -39,8 +39,8 @@ class DataGrabber:
         or sync_target = 60*5 with 5 min update_interval gets data at
         17:00, 17:05, 17:10, ...
         """
-        now = time.time()
-        sync_delay = self.sync_target - (now % self.sync_target)
+        now: float = time.time()
+        sync_delay: float = self.sync_target - (now % self.sync_target)
 
         logger.info("Wait %s for time sync", int(sync_delay))
         if not self.stop_event.wait(timeout=sync_delay):
@@ -66,11 +66,13 @@ class DataGrabber:
     def _update_game_counts(self) -> None:
         """Get player count from API for each game and update DB."""
         # Use same timestamp to avoid different columns
-        time_stamp = datetime.now(UTC)
+        time_stamp: datetime = datetime.now(UTC)
 
-        stored_games_ids = self._get_stored_game_ids()
+        stored_games_ids: list[int] = self._get_stored_game_ids()
         for game_id in stored_games_ids:
-            current_player_count = SteamClient.get_current_player_count(game_id)
+            current_player_count: int = SteamClient.get_current_player_count(game_id)
+            if current_player_count < 0:  # -1 steam client error
+                continue
             self._db.add_data(game_id, current_player_count, time_stamp)
             # 1s timeout to avoid "HTTP 429 (Too Many Requests)"
             if self.stop_event.wait(timeout=1):
@@ -85,15 +87,15 @@ class DataGrabber:
         for the next timeslot
         """
         self._time_sync()
-        start_time = time.monotonic()
+        start_time: float = time.monotonic()
 
         while not self.stop_event.is_set():
-            start_time = time.monotonic()
+            start_time: float = time.monotonic()
             self._update_game_counts()
             if self.stop_event.wait(timeout=self.safety_delay):
                 break
 
-            finish_time = time.monotonic()
+            finish_time: float = time.monotonic()
             process_time: float = finish_time - start_time
             if process_time > self.update_interval:
                 logger.warning(
@@ -101,7 +103,8 @@ class DataGrabber:
                     "Maybe too many games or bad connection. Skip next measure.",
                     int(process_time) - self.safety_delay,
                 )
-            sleep_time = self.update_interval - (process_time % self.update_interval)
+            sleep_time: float = (self.update_interval -
+                                 (process_time % self.update_interval))
             if self.stop_event.wait(timeout=sleep_time):
                 break
 
