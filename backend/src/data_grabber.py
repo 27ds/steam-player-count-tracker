@@ -12,10 +12,10 @@ logger = logging.getLogger(__name__)
 
 
 class DataGrabber:
-    """Start a Thread witch get data form Steam-API in a invervall.
+    """Start a thread which gets data from Steam API in an interval.
 
     Args:
-        update_intervall: time betwenn updates
+        update_intervall: Time between updates.
     """
 
     def __init__(
@@ -30,22 +30,22 @@ class DataGrabber:
         self.stop_event = stop_event
         self.update_intervall: int = update_intervall
         self.sync_target = sync_target
-        self.seafti_delay = seafti_delay  # wait time after the api calls
+        self.seafti_delay = seafti_delay  # Wait time after the API calls
 
     def _time_sync(self) -> None:
-        """Wait for the corect time to start.
+        """Wait for the correct time to start.
 
-        e.g. sync_target = 60 means the timer starts at full minit.
-        or sync_target = 60*5 with 5 min update_intervall get date at
+        e.g. sync_target = 60 means the timer starts at full minute.
+        or sync_target = 60*5 with 5 min update_intervall gets data at
         17:00, 17:05, 17:10, ...
         """
         now = time.time()
         sync_delay = self.sync_target - (now % self.sync_target)
 
-        logger.info("wait %s for time sync", int(sync_delay))
+        logger.info("Wait %s for time sync", int(sync_delay))
         if not self.stop_event.wait(timeout=sync_delay):
             logger.info(
-                "Data grabber startet at %s", datetime.now(UTC).strftime("%H:%M:%S")
+                "Data grabber started at %s", datetime.now(UTC).strftime("%H:%M:%S")
             )
 
     def _get_stored_game_ids(self) -> list[int]:
@@ -64,7 +64,7 @@ class DataGrabber:
         return stored_games
 
     def _update_game_counts(self) -> None:
-        """Get player count from API for eatch game and update DB."""
+        """Get player count from API for each game and update DB."""
         # Use same timestamp to avoid different columns
         time_stamp = datetime.now(UTC)
 
@@ -81,8 +81,8 @@ class DataGrabber:
         """Handle the sleep time.
 
         If a request goes longer than the update intervall:
-        update_time > update_intervall -> the handler automaticli skip and wait for the
-        next timeslot
+        update_time > update_intervall -> the handler automatically skips and waits
+        for the next timeslot
         """
         self._time_sync()
         start_time = time.monotonic()
@@ -97,7 +97,7 @@ class DataGrabber:
             prosses_time: float = finish_time - start_time
             if prosses_time > self.update_intervall:
                 logger.warning(
-                    "API read out took too long: %s s. "
+                    "API readout took too long: %s s. "
                     "Maybe too many games or bad connection. Skip next measure.",
                     int(prosses_time) - self.seafti_delay,
                 )
@@ -106,7 +106,7 @@ class DataGrabber:
                 break
 
     def start(self) -> None:
-        """Start the DataGrabber in a own Thread."""
+        """Start the DataGrabber in its own thread."""
         threading.Thread(
             target=self._time_handler,
             args=(),
