@@ -23,8 +23,8 @@ class DataGrabber:
         stop_event: threading.Event,
         db: DBClient,
         update_interval: int,
-        sync_target: int = 60,
-        safety_delay: int = 15,
+        sync_target: int,
+        safety_delay: int,
     ) -> None:
         self._db = db
         self.stop_event = stop_event

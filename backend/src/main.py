@@ -179,7 +179,13 @@ def main() -> None:
             "Successfully added %s games", len(config["games"]["default_game_id_list"])
         )
 
-    data_grabber = DataGrabber(stop_event, db, config["update_interval"])
+    data_grabber = DataGrabber(
+        stop_event,
+        db,
+        config["update_interval"],
+        config["sync_target"],
+        config["safety_delay"],
+    )
     data_grabber.start()
 
     logger.info("Starting websocket")
