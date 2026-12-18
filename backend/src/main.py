@@ -12,6 +12,8 @@ from pathlib import Path
 from types import FrameType
 from typing import Any
 
+from werkzeug.serving import make_server
+
 from api import APIApp
 from data_grabber import DataGrabber
 from db_client import DBClient
@@ -110,6 +112,8 @@ def init_env_var() -> dict[str, str | None]:
     """
     env_vars = {}  # as dict for later expansion e.g. api key, etc.
     env_vars["dsn"] = os.environ.get("DATABASE_URL")
+    env_vars["APP_HOST"] = os.environ.get("APP_HOST")
+    env_vars["APP_PORT"] = os.environ.get("APP_PORT")
     if None in env_vars.values():
         logger.error("Environment variables not set! (Look at readme for help.)")
         sys.exit(1)
@@ -189,8 +193,19 @@ def main() -> None:
     data_grabber.start()
 
     logger.info("Starting websocket")
-    # bound inside container to port 8000
-    api.app.run(host="0.0.0.0", port=8000)  # noqa: S104
+    server = make_server(
+        env_vars["APP_HOST"], env_vars["APP_PORT"], api.app, threaded=True
+    )
+    serve_thread = threading.Thread(target=server.serve_forever, daemon=True)
+    serve_thread.start()
+
+    try:
+        while not stop_event.is_set():
+            stop_event.wait(timeout=0.5)
+    finally:
+        server.shutdown()
+        server.server_close()
+        serve_thread.join(timeout=5.0)
 
 
 if __name__ == "__main__":
