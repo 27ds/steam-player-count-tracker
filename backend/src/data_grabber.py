@@ -103,8 +103,9 @@ class DataGrabber:
                     "Maybe too many games or bad connection. Skip next measure.",
                     int(process_time) - self.safety_delay,
                 )
-            sleep_time: float = (self.update_interval -
-                                 (process_time % self.update_interval))
+            sleep_time: float = self.update_interval - (
+                process_time % self.update_interval
+            )
             if self.stop_event.wait(timeout=sleep_time):
                 break
 
