@@ -2,14 +2,18 @@
 """Application main file of Steam Player Count Tracker."""
 
 import logging
+import os
 import signal
+import sys
 import threading
 import tomllib
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 from types import FrameType
+from typing import Any
 
 from api import APIApp
+from data_grabber import DataGrabber
 from db_client import DBClient
 from steam_client import SteamClient
 
@@ -17,58 +21,9 @@ logger = logging.getLogger(__name__)
 stop_event = threading.Event()
 
 
-def game_exists(db: DBClient, game_id: int) -> bool:
-    """Placeholder to do in db_client."""
-    stored_games = get_stored_game_ids(db)
-    return game_id in stored_games
-
-
 def handle_sigterm(_signum: int, _frame: FrameType | None) -> None:
     """Set stop_event to exit while loop."""
     stop_event.set()
-
-
-def get_stored_game_ids(db: DBClient) -> list[int]:
-    """Get all game_ids from the DB.
-
-    Args:
-        db: db_client instance.
-
-    Returns:
-        list[int]: A list with game_ids.
-
-    """
-    stored_games: list[int] = []
-    for game in db.get_games():
-        stored_games.append(int(game["game_id"]))
-    return stored_games
-
-
-def worker_data_updater(db: DBClient, interval_seconds: int) -> None:
-    """Run at an interval to get player data and add it to the DB.
-
-    Args:
-        db: db_client instance.
-        interval_seconds: Time in which the data should be updated.
-    """
-    logger.info("Start cron job to add data every %s s.", interval_seconds)
-    while not stop_event.is_set():
-        stored_games_ids = get_stored_game_ids(db)
-
-        # Use same timestamp to avoid different columns
-        time_stamp = datetime.now(UTC)
-        for game_id in stored_games_ids:
-            current_player_count = SteamClient.get_current_player_count(game_id)
-            db.add_data(game_id, current_player_count, time_stamp)
-
-            # 1s timeout to avoid "HTTP 429 (Too Many Requests)"
-            if stop_event.wait(timeout=1):
-                break
-
-        logger.info("Updated %s games.", len(stored_games_ids))
-
-        if stop_event.wait(timeout=interval_seconds):
-            break
 
 
 class HandleAPI:
@@ -94,14 +49,15 @@ class HandleAPI:
         Returns:
             bool: status if the operation succeeded.
         """
-        if game_exists(self.db, game_id):
+        if self.db.game_exists(game_id):
             logger.warning("Game %s is already in db.", game_id)
             return False
 
         game_name: str = SteamClient.get_game_name(game_id)
         if not game_name:
-            logger.warning("Game %s not found in Steam, game therefore not added",
-            game_id)
+            logger.warning(
+                "Game %s not found in Steam, game therefore not added", game_id
+            )
             return False
         self.db.add_game(game_id, game_name)
         logger.info("Added Game %s: %s to db.", game_id, game_name)
@@ -117,7 +73,7 @@ class HandleAPI:
         Returns:
             bool: status if the operation succeeded.
         """
-        if not game_exists(self.db, game_id):
+        if not self.db.game_exists(game_id):
             logger.warning("Game %s is already removed from db.", game_id)
             return False
 
@@ -137,14 +93,52 @@ class HandleAPI:
         """
         return self.db.get_data(game_id)
 
-    def healt_check(self) -> bool:
+    def healthcheck(self) -> bool:
         """Try to read DB for health check.
 
         Returns:
             bool: status if the program is healthy.
         """
-        # TODO: add health_check
-        return True
+        return self.db.healthcheck()
+
+
+def init_env_var() -> dict[str, str | None]:
+    """Init environment variable.
+
+    Returns:
+        env_vars: dict with all environment variables.
+    """
+    env_vars = {}  # as dict for later expansion e.g. api key, etc.
+    env_vars["dsn"] = os.environ.get("DATABASE_URL")
+    if None in env_vars.values():
+        logger.error("Environment variables not set! (Look at readme for help.)")
+        sys.exit(1)
+    logger.info("Environment variables loaded")
+    return env_vars
+
+
+def init_config() -> dict[str, Any]:
+    """Load the config.
+
+    Returns:
+        config: dict mit den Parametern aus config.toml
+    """
+    script_dir = Path(__file__).resolve().parent
+    config_path = script_dir.parent / "config.toml"
+
+    try:
+        with open(config_path, "rb") as config_file:
+            config = tomllib.load(config_file)
+        logger.info("Read Config")
+    except FileNotFoundError:
+        logger.error("Config couldn't be found.")
+        sys.exit(1)
+    except tomllib.TOMLDecodeError:
+        logger.error("Config has a format error.")
+        sys.exit(1)
+    logger.info("Config successfully loaded.")
+
+    return config
 
 
 def main() -> None:
@@ -158,14 +152,10 @@ def main() -> None:
     )
     logger.info("Start Steam Player Count Tracker")
 
-    script_dir = Path(__file__).resolve().parent
-    config_path = script_dir.parent / "config.toml"
+    env_vars: dict = init_env_var()
+    config: dict = init_config()
 
-    with open(config_path, "rb") as config_file:
-        config = tomllib.load(config_file)
-    logger.info("Read Config")
-
-    db = DBClient()
+    db = DBClient(env_vars)
     logger.info("DB connected")
 
     handle_api = HandleAPI(db)
@@ -175,7 +165,7 @@ def main() -> None:
         handle_api.add_game,
         handle_api.remove_game,
         handle_api.get_data,
-        handle_api.healt_check,
+        handle_api.healthcheck,
     )
 
     logger.info("API initialized")
@@ -189,18 +179,18 @@ def main() -> None:
             "Successfully added %s games", len(config["games"]["default_game_id_list"])
         )
 
-    threading.Thread(
-        target=worker_data_updater,
-        args=(
-            db,
-            config["update_intervall"],
-        ),
-        daemon=True,
-    ).start()
+    data_grabber = DataGrabber(
+        stop_event,
+        db,
+        config["update_interval"],
+        config["sync_target"],
+        config["safety_delay"],
+    )
+    data_grabber.start()
 
     logger.info("Starting websocket")
     # bound inside container to port 8000
-    api.app.run(host="0.0.0.0", port=8000, debug=True)  # noqa: S104
+    api.app.run(host="0.0.0.0", port=8000)  # noqa: S104
 
 
 if __name__ == "__main__":
