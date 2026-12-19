@@ -140,6 +140,21 @@ def init_config() -> dict[str, Any]:
     except tomllib.TOMLDecodeError:
         logger.error("Config has a format error.")
         sys.exit(1)
+
+    for key in ["update_interval", "sync_target", "safety_delay"]:
+        value = config.get(key)
+        if value is None:
+            logger.error(
+                "Config setting '%s' is missing! (Look at readme for help.)", key
+            )
+            sys.exit(1)
+        if not isinstance(value, int):
+            logger.error("Config setting '%s' must be an integer!", key)
+            sys.exit(1)
+        if value <= 0:
+            logger.error("Config setting '%s' must be greater than 0!", key)
+            sys.exit(1)
+
     logger.info("Config successfully loaded.")
 
     return config
