@@ -68,7 +68,7 @@ frontend-update:
 frontend-build:
 	docker compose -f ./frontend/docker-compose.yaml -f ./frontend/docker-compose.dev.yaml build
 
-frontend-up:
+frontend-up-dev:
 	docker compose -f ./frontend/docker-compose.yaml -f ./frontend/docker-compose.dev.yaml up -d
 
 frontend-shell:

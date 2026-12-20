@@ -1,6 +1,6 @@
 services:
   app:
-    image: steam-player-count-tracker-backend:latest
+    image: ghcr.io/27ds/steam-player-count-tracker-backend:latest
     user: "1000:1000"
     volumes:
       - .:/app
