@@ -1,9 +1,6 @@
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: runtime
+    image: steam-player-count-tracker-frontend:latest
     user: "1000:1000"
     volumes:
       - .:/app

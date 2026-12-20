@@ -1,4 +1,9 @@
 services:
   app:
+    image: steam-player-count-tracker-frontend:dev
     build:
+      context: .
+      dockerfile: Dockerfile
       target: dev
+    volumes:
+      - .:/app

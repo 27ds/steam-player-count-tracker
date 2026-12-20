@@ -10,8 +10,9 @@ on:
         default: patch
 
 permissions:
-  contents: write   # commit, tag, release
+  contents: write    # push tag, create release, push branch for version PR
   packages: write   # push images to ghcr.io
+  pull-requests: write   # PR for the version file
 
 jobs:
   release:
@@ -85,9 +86,19 @@ jobs:
       - name: Build release archive
         id: archive
         run: |
-          name="steam-player-count-tracker-v${{ steps.version.outputs.new }}"
-          git archive --format=zip --prefix="$name/" -o "$name.zip" HEAD \
-            -- backend frontend Makefile README.md LICENSE version
+          version="${{ steps.version.outputs.new }}"
+          name="steam-player-count-tracker-v$version"
+          mkdir -p staging
+
+          git archive --format=tar --prefix="$name/" HEAD \
+            -- backend frontend Makefile README.md LICENSE version \
+            | tar -x -C staging
+
+          # :latest -> :X.Y.Z, so this release always runs its own images
+          sed -i "s/-backend:latest/-backend:$version/" "staging/$name/backend/docker-compose.yaml"
+          sed -i "s/-frontend:latest/-frontend:$version/" "staging/$name/frontend/docker-compose.yaml"
+
+          (cd staging && zip -r "../$name.zip" "$name")
           echo "file=$name.zip" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub release
@@ -101,3 +112,20 @@ jobs:
             --notes "Docker images: \`$image-backend:$version\`, \`$image-frontend:$version\`" \
             --generate-notes \
             "${{ steps.archive.outputs.file }}"
+
+      - name: Open PR to update version file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${{ steps.version.outputs.new }}"
+          branch="chore/release-v$version"
+
+          git checkout -b "$branch" origin/main
+          echo "$version" > version
+          git add version
+          git commit -m "chore: bump version to v$version"
+          git push origin "$branch"
+
+          gh pr create --base main --head "$branch" \
+            --title "chore: bump version to v$version" \
+            --body "Automatically created by the release workflow after releasing v$version."
