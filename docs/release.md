@@ -5,14 +5,18 @@ For building and running the containers, see [Docker Setup](docker.md).
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [Versioning](#versioning)
-- [Creating a Release](#creating-a-release)
-- [Release Workflow](#release-workflow)
-- [Published Artifacts](#published-artifacts)
-- [Using a Release](#using-a-release)
-- [Repository Settings](#repository-settings)
-- [Troubleshooting](#troubleshooting)
+- [Release](#release)
+  - [Table of Contents](#table-of-contents)
+  - [Overview](#overview)
+  - [Versioning](#versioning)
+  - [Creating a Release](#creating-a-release)
+  - [Release Workflow](#release-workflow)
+  - [Published Artifacts](#published-artifacts)
+    - [Docker Images](#docker-images)
+    - [Release ZIP](#release-zip)
+  - [Using a Release](#using-a-release)
+  - [Repository Settings](#repository-settings)
+  - [Troubleshooting](#troubleshooting)
 
 ---
 
