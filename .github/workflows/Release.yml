@@ -91,7 +91,9 @@ jobs:
           mkdir -p staging
 
           git archive --format=tar --prefix="$name/" HEAD \
-            -- backend frontend Makefile README.md LICENSE version \
+            -- backend/docker-compose.yaml backend/.env.example \
+               frontend/docker-compose.yaml \
+               Makefile README.md LICENSE version \
             | tar -x -C staging
 
           # :latest -> :X.Y.Z, so this release always runs its own images

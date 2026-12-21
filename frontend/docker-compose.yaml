@@ -2,8 +2,6 @@ services:
   app:
     image: ghcr.io/27ds/steam-player-count-tracker-frontend:latest
     user: "1000:1000"
-    volumes:
-      - .:/app
     working_dir: /app
     command: python src/main.py
     ports:

@@ -1,4 +1,4 @@
-.PHONY: backend-up backend-down backend-update backend-build backend-up-dev backend-shell backend-init_default_games backend-format backend-lint backend-typecheck backend-unittest-steam_client backend-unittest-db_client backend-unittest-api backend-check backend-unittest frontend-up frontend-down frontend-update frontend-build frontend-up-dev frontend-shell frontend-format frontend-lint frontend-typecheck frontend-unittest-api_client frontend-unittest-web frontend-check frontend-unittest
+.PHONY: backend-up backend-down backend-update backend-build backend-up-dev backend-shell backend-init_default_games backend-format backend-lint backend-typecheck backend-unittest-steam_client backend-unittest-db_client backend-unittest-api backend-check backend-unittest frontend-up frontend-down frontend-update frontend-build frontend-up-dev frontend-shell frontend-format frontend-lint frontend-typecheck frontend-unittest-api_client frontend-unittest-web frontend-check frontend-unittest doku-build doku-lint doku-spellchecking doku-build doku-lint doku-spellchecking
 
 # ===============================================================
 # BACKEND
