@@ -1,6 +1,8 @@
 services:
   app:
     image: ghcr.io/27ds/steam-player-count-tracker-backend:latest
+    volumes:
+      - ./config.toml:/app/config.toml:ro
     user: "1000:1000"
     working_dir: /app
     command: python src/main.py

@@ -14,7 +14,7 @@ backend-update:
 	docker compose -f ./backend/docker-compose.yaml pull
 
 # --- development (local code, dev image) ---
-backend-build:
+backend-build-dev:
 	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml build
 
 backend-up-dev:
@@ -65,7 +65,7 @@ frontend-update:
 	docker compose -f ./frontend/docker-compose.yaml pull
 
 # --- development (local code, dev image) ---
-frontend-build:
+frontend-build-dev:
 	docker compose -f ./frontend/docker-compose.yaml -f ./frontend/docker-compose.dev.yaml build
 
 frontend-up-dev:
