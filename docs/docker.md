@@ -6,11 +6,18 @@ defined in a single multi-stage `Dockerfile` (`base`, `ci`, `runtime`, and `dev`
 
 ## Table of Contents
 
-- [Prerequisites & Environment Variables](#prerequisites--environment-variables)
-- [Architecture & Startup Flow](#architecture--startup-flow)
-- [Building & Running Containers](#building--running-containers)
-- [Container Targets](#container-targets)
-- [CI/CD Pipeline](#cicd-pipeline)
+- [Docker Setup](#docker-setup)
+  - [Table of Contents](#table-of-contents)
+  - [Prerequisites \& Environment Variables](#prerequisites--environment-variables)
+  - [Architecture \& Startup Flow](#architecture--startup-flow)
+  - [Building \& Running Containers](#building--running-containers)
+    - [Using the Makefile (Recommended)](#using-the-makefile-recommended)
+    - [Using Docker Compose Directly](#using-docker-compose-directly)
+  - [Container Targets](#container-targets)
+    - [`runtime` (Production)](#runtime-production)
+    - [`dev` (Local Development)](#dev-local-development)
+    - [`ci` (CI/CD)](#ci-cicd)
+  - [CI/CD Pipeline](#cicd-pipeline)
 
 ---
 
@@ -33,6 +40,13 @@ Configure the required database credentials in `backend/.env`:
 ```env
 POSTGRES_USER="postgres"
 POSTGRES_PASSWORD="YourPOSTGRES_PASSWORD"
+```
+
+Optionally, the host and port of the backend can be changed (defaults shown):
+
+```env
+APP_HOST="0.0.0.0"
+APP_PORT="8000"
 ```
 
 ---
@@ -69,22 +83,28 @@ Docker Buildx is required.
 
 Shortcut targets are provided in the root `Makefile`:
 
-- **Build runtime container:**
+- **Build development container:**
 
   ```sh
   make backend-build
   ```
 
-- **Build development container:**
-
-  ```sh
-  make backend-build-dev
-  ```
-
-- **Start stack:**
+- **Start stack (prebuilt image):**
 
   ```sh
   make backend-up
+  ```
+
+- **Start stack with local code:**
+
+  ```sh
+  make backend-up-dev
+  ```
+
+- **Open a shell in the development container
+
+  ```sh
+  make backend-shell
   ```
 
 - **Stop stack:**
@@ -104,7 +124,7 @@ Shortcut targets are provided in the root `Makefile`:
 - **Start the runtime stack:**
 
   ```sh
-  cd backend && docker compose up --build
+  cd backend && docker compose up -d
   ```
 
 - **Stop all containers:**

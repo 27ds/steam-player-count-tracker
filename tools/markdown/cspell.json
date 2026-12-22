@@ -12,7 +12,8 @@
         "pyproject",
         "healthcheck",
         "PYTHONPATH",
-        "jsonify"
+        "jsonify",
+        "opencontainers"
     ],
     "ignorePaths": [
         "__pycache__/**"
