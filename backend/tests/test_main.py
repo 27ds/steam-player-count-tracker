@@ -52,7 +52,7 @@ class TestHandleAPIAddGame(unittest.TestCase):
         self.handle_api = HandleAPI(self.db)
 
     def test_adds_new_game(self, mock_get_name: MagicMock) -> None:
-        """New game: name from Steam, stored in the DB, True"""
+        """New game: name from Steam, stored in the DB, True."""
         mock_get_name.return_value = "Counter-Strike 2"
 
         with self.assertLogs("src.main", level="INFO"):
