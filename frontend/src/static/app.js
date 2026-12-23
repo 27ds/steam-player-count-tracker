@@ -2,6 +2,9 @@
 
 // The browser only talks to the frontend; /data/* is proxied to backend/src/api.py.
 const REFRESH_MS = 60_000;
+// Measurements further apart than this are not connected in the chart,
+// so a time without data (e.g. Steam or backend down) shows as a gap.
+const MAX_GAP_MS = 60 * 60 * 1000; // 1 hour
 
 const state = {
     games: [],
@@ -141,6 +144,18 @@ function renderDetail() {
     renderChart(points);
 }
 
+// True if a point has no neighbour within MAX_GAP_MS on either side.
+// Such a point has no line to it, so it is drawn as a dot instead.
+function isIsolated(data, index) {
+    const point = data[index];
+    if (!point) return false;
+    const prev = data[index - 1];
+    const next = data[index + 1];
+    const gapBefore = !prev || point.x - prev.x > MAX_GAP_MS;
+    const gapAfter = !next || next.x - point.x > MAX_GAP_MS;
+    return gapBefore && gapAfter;
+}
+
 function renderChart(points) {
     if (typeof Chart === "undefined") {
         toast("Chart library could not be loaded.", true);
@@ -169,7 +184,9 @@ function renderChart(points) {
                 borderColor: "#66c0f4",
                 backgroundColor: "rgba(102, 192, 244, 0.15)",
                 fill: true,
-                pointRadius: 0,
+                spanGaps: MAX_GAP_MS,
+                pointRadius: (ctx) => (isIsolated(ctx.dataset.data, ctx.dataIndex) ? 3 : 0),
+                pointBackgroundColor: "#66c0f4",
                 pointHitRadius: 8,
                 borderWidth: 2,
                 tension: 0.2,
