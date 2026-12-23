@@ -1,8 +1,7 @@
 """Database client for storing Steam player count data in PostgreSQL."""
 
 import logging
-import os
-from datetime import UTC, datetime
+from datetime import datetime
 
 import psycopg
 from psycopg import errors
@@ -10,14 +9,12 @@ from psycopg.rows import dict_row
 
 logger = logging.getLogger(__name__)
 
+
 class DBClient:
     """Database client which interacts with the PostgreSQL Database."""
 
-    def __init__(self) -> None:
-        dsn = os.environ.get("DATABASE_URL")
-        if not dsn:
-            raise RuntimeError("Environment variable DATABASE_URL is not set.")
-        self._dsn: str = dsn
+    def __init__(self, env_vars: dict) -> None:
+        self._dsn: str = env_vars["dsn"]
         self._create_tables()
 
     def healthcheck(self) -> bool:
@@ -186,29 +183,3 @@ class DBClient:
         with self._db_connect() as conn, conn.cursor() as cur:
             cur.execute(t"SELECT 1 FROM games WHERE game_id = {game_id}")
             return cur.fetchone() is not None
-
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-
-    # local test
-    game_id = 526870  # Satisfactory
-
-    db = DBClient()
-    logger.info("Database initialized, tables created.")
-
-    db.remove_game(game_id)  # clean up from previous test runs
-    db.add_game(game_id, "Satisfactory")
-    db.add_data(game_id, 9396)
-    db.add_data(game_id, -1)  # should be ignored
-
-    db.add_data(730, 5000)  # DB is setting timestamp with now()
-
-    measured_at = datetime.now(UTC)  # timestamp when reading
-    db.add_data(730, 5000, measured_at)
-    db.add_data(526870, 9396, measured_at)  # two rows, same timestamp
-
-    logger.info("Games: %s", db.get_games())
-    logger.info("Data: %s", db.get_data(game_id))
-
-    db.remove_game(game_id)
-    logger.info("Games after remove: %s", db.get_games())

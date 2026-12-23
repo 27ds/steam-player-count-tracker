@@ -23,7 +23,7 @@ class TestDBClient(unittest.TestCase):
         mock_connect.return_value.__enter__.return_value = mock_conn
         mock_conn.cursor.return_value.__enter__.return_value = mock_cursor
 
-        db = DBClient()
+        db = DBClient({"dsn": "secret"})
         mock_cursor.execute.reset_mock()  # ignore CREATE TABLE calls from __init__
         return db, mock_cursor
 
@@ -32,12 +32,6 @@ class TestDBClient(unittest.TestCase):
         self.assertIsInstance(query, Template)  # fails if an f-string was used
         return "".join(query.strings), query.values
 
-    @patch.dict("os.environ", {}, clear=True)
-    def test_init_without_database_url(self) -> None:
-        """Error if DATABASE_URL is not set."""
-        with self.assertRaises(RuntimeError):
-            DBClient()
-
     @patch("src.db_client.psycopg.connect")
     def test_init_creates_tables(self, mock_connect: MagicMock) -> None:
         """Both tables are created on init."""
@@ -45,7 +39,7 @@ class TestDBClient(unittest.TestCase):
         mock_conn = mock_connect.return_value.__enter__.return_value
         mock_conn.cursor.return_value.__enter__.return_value = mock_cursor
 
-        DBClient()
+        DBClient({"dsn": "secret"})
 
         sql_calls = [call.args[0] for call in mock_cursor.execute.call_args_list]
         self.assertEqual(len(sql_calls), 2)
@@ -227,6 +221,7 @@ class TestDBClient(unittest.TestCase):
         mock_cursor.fetchone.return_value = None
 
         self.assertFalse(db.game_exists(999999))
+
 
 if __name__ == "__main__":
     unittest.main()
