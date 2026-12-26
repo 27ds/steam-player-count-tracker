@@ -36,7 +36,7 @@ class TestHandleAPIGetGames(unittest.TestCase):
         db.get_games.assert_called_once_with()
 
     def test_returns_empty_list(self) -> None:
-        """No games in th DB: empty list."""
+        """No games in the DB: empty list."""
         db = MagicMock()
         db.get_games.return_value = []
         self.assertEqual(HandleAPI(db).get_games(), [])
