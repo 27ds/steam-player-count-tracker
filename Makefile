@@ -1,4 +1,4 @@
-.PHONY: backend-build backend-build-dev backend-up backend-down backend-shell backend-init_default_games backend-format backend-lint backend-typecheck backend-unittest-steam_client backend-unittest-db_client backend-unittest-api backend-unittest-main backend-check backend-unittest frontend-build frontend-build-dev frontend-up frontend-down frontend-shell frontend-format frontend-lint frontend-typecheck frontend-unittest-api_client frontend-unittest-web frontend-check frontend-unittest doku-build doku-lint doku-spellchecking doku-check
+.PHONY: backend-build backend-build-dev backend-check-env backend-up backend-pull backend-run backend-down backend-shell backend-init_default_games backend-format backend-lint backend-typecheck backend-unittest-steam_client backend-unittest-db_client backend-unittest-api backend-unittest-main backend-check backend-unittest frontend-build frontend-build-dev frontend-up frontend-down frontend-shell frontend-format frontend-lint frontend-typecheck frontend-unittest-api_client frontend-unittest-web frontend-check frontend-unittest doku-build doku-lint doku-spellchecking doku-check
 
 # ===============================================================
 # BACKEND
@@ -9,8 +9,22 @@ backend-build:
 backend-build-dev:
 	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml build
 
-backend-up:
+backend-check-env:
+	@if [ ! -f backend/.env ]; then \
+		echo "Error: Environment file backend/.env not found!"; \
+		echo "Create it from the example file and set your database credentials:"; \
+		echo "    cp backend/.env.example backend/.env"; \
+		echo "See README.md and docs/docker.md for more information."; \
+		exit 1; \
+	fi
+
+backend-up: backend-check-env
 	docker compose -f ./backend/docker-compose.yaml up -d
+
+backend-pull:
+	docker compose -f ./backend/docker-compose.yaml pull --ignore-buildable
+
+backend-run: backend-check-env backend-pull backend-up
 
 backend-down:
 	docker compose -f ./backend/docker-compose.yaml down
