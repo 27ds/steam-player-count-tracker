@@ -75,6 +75,12 @@ cp .env.example .env
 nano .env  # add your credentials
 ```
 
+Then start the backend stack from the repository root:
+
+```sh
+make backend-run
+```
+
 ## 6. Project structure
 
 ```text
