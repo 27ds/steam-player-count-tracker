@@ -1,4 +1,8 @@
-# Steam Player Count Tracker
+<!-- markdownlint-disable MD041 -->
+
+![Steam Player Count Tracker logo](assets/steam_player_count_tracker_logo.svg)
+
+---
 
 This application tracks and stores player count data for selected Steam games.
 
@@ -13,13 +17,12 @@ It visualizes player activity trends over time.
 
 ---
 
-- [Steam Player Count Tracker](#steam-player-count-tracker)
-  - [1. Team \& Roles](#1-team--roles)
-  - [2. Project Idea \& Architecture Overview](#2-project-idea--architecture-overview)
-  - [3. Scope (Project Scope v1.0)](#3-scope-project-scope-v10)
-  - [4. Development Process and Community Rules](#4-development-process-and-community-rules)
-  - [5. Setup](#5-setup)
-  - [6. Project structure](#6-project-structure)
+- [1. Team \& Roles](#1-team--roles)
+- [2. Project Idea \& Architecture Overview](#2-project-idea--architecture-overview)
+- [3. Scope (Project Scope v1.0)](#3-scope-project-scope-v10)
+- [4. Development Process and Community Rules](#4-development-process-and-community-rules)
+- [5. Setup](#5-setup)
+- [6. Project structure](#6-project-structure)
 
 ## 1. Team & Roles
 
