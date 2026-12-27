@@ -14,7 +14,6 @@ For building and running the containers, see [Docker Setup](docker.md).
   - [Published Artifacts](#published-artifacts)
     - [Docker Images](#docker-images)
     - [Release ZIP](#release-zip)
-  - [Using a Release](#using-a-release)
   - [Repository Settings](#repository-settings)
   - [Troubleshooting](#troubleshooting)
 
@@ -113,7 +112,8 @@ The ZIP contains everything needed to run the application with the published ima
 steam-player-count-tracker-vX.Y.Z/
 ├── backend/
 │   ├── docker-compose.yaml
-│   └── .env.example
+│   ├── .env.example
+│   └── config.toml
 ├── frontend/
 │   └── docker-compose.yaml
 ├── Makefile
@@ -125,28 +125,6 @@ steam-player-count-tracker-vX.Y.Z/
 In the `docker-compose.yaml` files of the ZIP, `:latest` is replaced by `:X.Y.Z`.
 This way an older release always starts its own images, even if newer releases exist.
 In the repository the compose files keep `:latest`.
-
----
-
-## Using a Release
-
-1. Download and extract the ZIP from the [releases page](https://github.com/27ds/steam-player-count-tracker/releases).
-2. Create the environment file and set the database credentials:
-
-   ```sh
-   cp backend/.env.example backend/.env
-   ```
-
-3. Start the application:
-
-   ```sh
-   make backend-up
-   make frontend-up
-   ```
-
-4. Open <http://localhost:8080>.
-
-Docker pulls the images from GHCR on the first start. No build is required.
 
 ---
 

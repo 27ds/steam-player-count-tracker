@@ -86,7 +86,7 @@ Shortcut targets are provided in the root `Makefile`:
 - **Build development container:**
 
   ```sh
-  make backend-build
+  make backend-build-dev
   ```
 
 - **Start stack (prebuilt image):**
@@ -101,7 +101,7 @@ Shortcut targets are provided in the root `Makefile`:
   make backend-up-dev
   ```
 
-- **Open a shell in the development container
+- **Open a shell in the development container**
 
   ```sh
   make backend-shell
