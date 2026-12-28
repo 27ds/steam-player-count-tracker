@@ -84,7 +84,10 @@ nano .env  # add your credentials
 
    ```sh
    cp backend/.env.example backend/.env
+   nano backend/.env
    ```
+Replace `YourPOSTGRES_PASSWORD` with a password of your choice.
+  Optionally adjust the settings in `backend/config.toml` and `frontend/config.toml`.
 
 3. Start the application:
 

@@ -50,7 +50,10 @@ jobs:
       - name: Run checks and tests
         run: |
           make backend-check
+          make backend-unittest
           make frontend-check
+          make frontend-unittest
+          make doku-check
 
       - name: Build runtime images
         run: |
