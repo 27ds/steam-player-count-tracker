@@ -80,5 +80,39 @@ class TestWebApp(unittest.TestCase):
         self.assertEqual(self.client.get("/health").status_code, 503)
 
 
+class TestChartScript(unittest.TestCase):
+    """Tests for the chart settings in static/app.js.
+
+    The chart is drawn in the browser by JavaScript, so these tests cannot
+    run it. They check that the served script still contains the settings
+    that keep gaps in the data visible.
+    """
+
+    def setUp(self) -> None:
+        """Load app.js through the Flask app, like the browser does."""
+        client = WebApp(MagicMock()).app.test_client()
+        response = client.get("/static/app.js")
+        self.status_code = response.status_code
+        self.script = response.get_data(as_text=True)
+        response.close()
+
+    def test_script_is_served(self) -> None:
+        """The browser can load app.js."""
+        self.assertEqual(self.status_code, 200)
+
+    def test_gap_limit_is_one_hour(self) -> None:
+        """Measurements more than 1 hour apart count as a gap."""
+        self.assertIn("const MAX_GAP_MS = 60 * 60 * 1000;", self.script)
+
+    def test_chart_does_not_connect_gaps(self) -> None:
+        """The line is not drawn across a gap (Chart.js spanGaps)."""
+        self.assertIn("spanGaps: MAX_GAP_MS", self.script)
+
+    def test_isolated_points_are_shown(self) -> None:
+        """A single measurement between two gaps is drawn as a dot."""
+        self.assertIn("function isIsolated(", self.script)
+        self.assertIn("isIsolated(ctx.dataset.data, ctx.dataIndex)", self.script)
+
+
 if __name__ == "__main__":
     unittest.main()

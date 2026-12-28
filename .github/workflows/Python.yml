@@ -110,3 +110,9 @@ jobs:
           PYTHONPATH: src
         run: pytest tests/test_api.py
 
+      - name: Unittest - main
+        working-directory: backend
+        env:
+          PYTHONPATH: src
+        run: pytest tests/test_main.py
+

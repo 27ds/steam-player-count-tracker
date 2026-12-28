@@ -1,4 +1,8 @@
-# Steam Player Count Tracker
+<!-- markdownlint-disable MD041 -->
+
+![Steam Player Count Tracker logo](assets/steam_player_count_tracker_logo.svg)
+
+---
 
 This application tracks and stores player count data for selected Steam games.
 

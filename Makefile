@@ -23,9 +23,6 @@ backend-up-dev:
 backend-shell:
 	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml run --rm app bash
 
-backend-init_default_games:
-	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml run --rm app python src/init_db_for_dev.py
-
 backend-format:
 	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml run --rm --no-deps app ruff format src
 	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml run --rm --no-deps app ruff format tests
@@ -47,9 +44,12 @@ backend-unittest-db_client:
 backend-unittest-api:
 	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml run --rm --no-deps app python -m unittest tests.test_api -v
 
+backend-unittest-main:
+	docker compose -f ./backend/docker-compose.yaml run --rm --no-deps -e PYTHONPATH=src app python -m unittest tests.test_main -v
+
 backend-check: backend-format backend-lint backend-typecheck
 
-backend-unittest: backend-unittest-steam_client backend-unittest-db_client backend-unittest-api
+backend-unittest: backend-unittest-steam_client backend-unittest-db_client backend-unittest-api backend-unittest-main
 
 # ===============================================================
 # FRONTEND
