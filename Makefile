@@ -29,7 +29,7 @@ backend-run: backend-check-env backend-pull backend-up
 backend-down:
 	docker compose -f ./backend/docker-compose.yaml down
 
-backend-shell:
+backend-shell: backend-check-env
 	docker compose -f ./backend/docker-compose.yaml run --rm app bash
 
 backend-init_default_games:
