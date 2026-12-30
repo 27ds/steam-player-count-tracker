@@ -19,7 +19,6 @@ jobs:
     uses: ./.github/workflows/Python.yml
 
   markdown:
-    needs: python
     uses: ./.github/workflows/Markdown.yml
 
   release:
