@@ -110,15 +110,14 @@ See [API Documentation](api.md) for the HTTP status codes and response formats.
 
 ```mermaid
 flowchart TD
-    start([start]) --> sync[Wait for the next sync_target grid point]
+    start([start]) --> sync[Sleep for the next sync_target grid point]
     sync --> round[For each stored game: fetch player count, save it, wait 1 s]
     round --> safety[Wait safety_delay]
     safety --> check{Round longer than update_interval?}
     check -- Yes --> warn[Log a warning, skip to the next time slot]
-    check -- No --> sleep
-    warn --> sleep[Sleep until the next update_interval slot]
-    sleep --> stop{stop_event set?}
-    stop -- No --> round
+    check -- No --> sync
+    warn --> sync
+    start --> stop([stop_event set])
     stop -- Yes --> done([end])
 ```
 
