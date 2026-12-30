@@ -10,7 +10,7 @@ until it is stopped.
   - [Table of Contents](#table-of-contents)
   - [Responsibilities](#responsibilities)
   - [Startup Flow](#startup-flow)
-  - [Environment Variables](#environment-variables)
+  - [Settings](#settings)
   - [Configuration (`config.toml`)](#configuration-configtoml)
   - [API Callbacks (`HandleAPI`)](#api-callbacks-handleapi)
   - [Data Collection (`DataGrabber`)](#data-collection-datagrabber)
@@ -70,22 +70,17 @@ until it is stopped.
 
 ---
 
-## Environment Variables
+## Settings
 
-The variables are set in `backend/.env` (template: `backend/.env.example`) and passed to the container by
-`backend/docker-compose.yaml`.
+`main.py` reads two kinds of settings at startup:
 
-| Variable | Example | Purpose |
-| --- | --- | --- |
-| `DATABASE_URL` | `postgresql://user:password@db:5432/mydb` | Connection to PostgreSQL. Built by Docker Compose from `POSTGRES_USER` and `POSTGRES_PASSWORD`. |
-| `APP_HOST` | `0.0.0.0` | Address the web server listens on. `0.0.0.0` is needed inside Docker. |
-| `APP_PORT` | `8000` | Port of the web server. Also used for the port mapping in Docker Compose. |
+- **Environment variables** from `backend/.env` (`init_env_var()`): database connection, host and port.
+- **`backend/config.toml`** (`init_config()`): collection interval, time grid and default games.
 
-If one of them is missing, `init_env_var()` logs an error and stops the program with exit code `1`.
+If a value is missing or invalid, `main.py` logs an error and stops with exit code `1`
+(see [Error Handling](#error-handling)).
 
-> [!IMPORTANT]
-> The database password must not contain `@`, `:`, `/`, `#`, `?` or `%`.
-> These characters break the `DATABASE_URL` and the backend cannot connect to the database.
+All settings, their defaults and the checks are described in [Configuration](configuration.md).
 
 ---
 
