@@ -83,8 +83,7 @@ More details: [contributing](CONTRIBUTING.md)
    or
 
    ```sh
-   curl -fsSL https://api.github.com/repos/27ds/steam-player-count-tracker/releases/latest
-   | jq -r '.assets[0] | "-o \(.name) \(.browser_download_url)"' | xargs -r curl -fL
+   curl -fsSL https://api.github.com/repos/27ds/steam-player-count-tracker/releases/latest | jq -r '.assets[0] | "-o \(.name) \(.browser_download_url)"' | xargs -r curl -fL
    unzip steam-player-count-tracker*
    cd steam-player-count-tracker*
    ```
