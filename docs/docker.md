@@ -39,8 +39,10 @@ Configure the required database credentials in `backend/.env`:
 
 ```env
 POSTGRES_USER="postgres"
-POSTGRES_PASSWORD="YourPOSTGRES_PASSWORD"
+POSTGRES_PASSWORD=""
 ```
+
+Set `POSTGRES_PASSWORD` to a strong password of your choice. The backend refuses to start without a password.
 
 Optionally, the host and port of the backend can be changed (defaults shown):
 
