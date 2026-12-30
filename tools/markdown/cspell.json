@@ -15,8 +15,9 @@
         "jsonify",
         "opencontainers",
         "psycopg",
-        "mydb",
-        "TIMESTAMPTZ"
+        "TIMESTAMPTZ",
+        "Werkzeug",
+        "mydb"
     ],
     "ignorePaths": [
         "__pycache__/**"

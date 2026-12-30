@@ -29,30 +29,16 @@ Before building or starting the containers, ensure you have the following instal
 - **Docker Compose** (v2+)
 - **Make** (optional, for using the shortcut commands in the root `Makefile`)
 
-Create a `.env` file in the backend root based on `.env.example`:
+Create `backend/.env` from the template and set `POSTGRES_PASSWORD`:
 
 ```sh
 cp backend/.env.example backend/.env
 ```
 
-Configure the required database credentials in `backend/.env`:
+The backend refuses to start without a password. The Makefile targets `backend-up`, `backend-run` and
+`backend-shell` check that `backend/.env` exists and abort with a hint if it is missing.
 
-```env
-POSTGRES_USER="postgres"
-POSTGRES_PASSWORD=""
-```
-
-Set `POSTGRES_PASSWORD` to a strong password of your choice. The backend refuses to start without a password.
-
-Optionally, the host and port of the backend can be changed (defaults shown):
-
-```env
-APP_HOST="0.0.0.0"
-APP_PORT="8000"
-```
-
-The Makefile targets `backend-up` and `backend-run` verify that `backend/.env`
-exists and abort with a hint if it is missing.
+All variables and their defaults are described in [Configuration](configuration.md).
 
 ---
 
