@@ -7,7 +7,6 @@ The connection string is passed as `env_vars["dsn"]`, e.g. `postgresql://postgre
 On startup, the client creates the tables with `CREATE TABLE IF NOT EXISTS`. Every method opens its own
 connection, commits on success and rolls back on errors.
 
-
 ## DB Client Methods Overview
 
 | Method | Parameter | Return Value | Purpose |
