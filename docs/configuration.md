@@ -47,7 +47,7 @@ APP_PORT="8000"
 | --- | --- | --- | --- |
 | `POSTGRES_USER` | Yes | `postgres` (template) | Name of the database user |
 | `POSTGRES_PASSWORD` | Yes | – | Password of the database user. The backend does not start without it. |
-| `APP_HOST` | No | `0.0.0.0` | Address the backend API listens on. Keep `0.0.0.0` inside Docker. |
+| `APP_HOST` | No | `0.0.0.0` | Address the backend API listens on. |
 | `APP_PORT` | No | `8000` | Port of the backend API. Also used for the port mapping in Docker Compose. |
 
 Docker Compose builds the connection string for the backend from these values:
