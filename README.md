@@ -79,14 +79,7 @@ More details: [contributing](CONTRIBUTING.md)
 
 **Requirements:** [Docker](https://docs.docker.com/engine/install/) with Docker Compose v2, `make` and Git.
 
-1. Clone the repository:
-
-   ```sh
-   git clone https://github.com/27ds/steam-player-count-tracker.git
-   cd steam-player-count-tracker
-   ```
-
-2. Create the environment file and set a database password:
+1. Create the environment file and set a database password:
 
    ```sh
    cp backend/.env.example backend/.env
@@ -96,7 +89,7 @@ More details: [contributing](CONTRIBUTING.md)
    Set `POSTGRES_PASSWORD`. Use only letters and digits, because characters like `@`, `:` or `/`
    break the database connection. `backend/.env` must never be committed.
 
-3. Start backend and frontend:
+2. Start backend and frontend:
 
    ```sh
    make backend-run
@@ -106,7 +99,7 @@ More details: [contributing](CONTRIBUTING.md)
    `make backend-run` checks that `backend/.env` exists, downloads the latest images and starts the
    backend and the database.
 
-4. Open the dashboard: <http://localhost:8080>
+3. Open the dashboard: <http://localhost:8080>
 
 To stop everything:
 
