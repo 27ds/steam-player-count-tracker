@@ -89,7 +89,7 @@ More details: [contributing](CONTRIBUTING.md)
    cd steam-player-count-tracker*
    ```
 
-3. Create the environment file and set a database password:
+2. Create the environment file and set a database password:
 
    ```sh
    cp backend/.env.example backend/.env
@@ -99,7 +99,7 @@ More details: [contributing](CONTRIBUTING.md)
    Set `POSTGRES_PASSWORD`. Use only letters and digits, because characters like `@`, `:` or `/`
    break the database connection. `backend/.env` must never be committed.
 
-4. Start backend and frontend:
+3. Start backend and frontend:
 
    ```sh
    make backend-run
@@ -109,7 +109,7 @@ More details: [contributing](CONTRIBUTING.md)
    `make backend-run` checks that `backend/.env` exists, downloads the latest images and starts the
    backend and the database.
 
-5. Open the dashboard: <http://localhost:8080>
+4. Open the dashboard: <http://localhost:8080>
 
 To stop everything:
 
