@@ -15,6 +15,12 @@ permissions:
   pull-requests: write   # PR for the version file
 
 jobs:
+  python:
+    uses: ./.github/workflows/Python.yml
+
+  markdown:
+    uses: ./.github/workflows/Markdown.yml
+
   release:
     runs-on: ubuntu-latest
     steps:
@@ -46,14 +52,6 @@ jobs:
           echo "tag=v$new" >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
           echo "Release: $current -> $new"
-
-      - name: Run checks and tests
-        run: |
-          make backend-check
-          make backend-unittest
-          make frontend-check
-          make frontend-unittest
-          make doku-check
 
       - name: Build runtime images
         run: |
