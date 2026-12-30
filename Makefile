@@ -4,13 +4,14 @@
 # BACKEND
 # ===============================================================
 backend-check-env:
-	@if [ ! -f backend/.env ]; then \
-		echo "Error: Environment file backend/.env not found!"; \
-		echo "Create it from the example file and set your database credentials:"; \
-		echo "    cp backend/.env.example backend/.env"; \
-		echo "See README.md and docs/docker.md for more information."; \
-		exit 1; \
-	fi
+ifeq ($(wildcard backend/.env),)
+	$(info Error: Environment file backend/.env not found!)
+	$(info Create it from the example file and set your database credentials:)
+	$(info - Linux/macOS: cp backend/.env.example backend/.env)
+	$(info - Windows:     copy backend\.env.example backend\.env)
+	$(info See README.md and docs/docker.md for more information.)
+	$(error Missing backend/.env)
+endif
 
 # --- run released image (pulled from ghcr.io) ---
 backend-up: backend-check-env
