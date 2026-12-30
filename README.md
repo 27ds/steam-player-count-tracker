@@ -22,10 +22,9 @@ It visualizes player activity trends over time.
 - [3. Scope (Project Scope v1.0)](#3-scope-project-scope-v10)
 - [4. Development Process and Community Rules](#4-development-process-and-community-rules)
 - [5. Setup](#5-setup)
-- [6. Using a Release](#6-using-a-release)
-- [7. Usage](#7-usage)
-- [8. Documentation](#8-documentation)
-- [9. Project structure](#9-project-structure)
+- [6. Usage](#6-usage)
+- [7. Documentation](#7-documentation)
+- [8. Project structure](#8-project-structure)
 - [AI Usage](#ai-usage)
 - [Gallery](#gallery)
 
@@ -77,11 +76,18 @@ More details: [contributing](CONTRIBUTING.md)
 
 ## 5. Setup
 
-**Requirements:** [Docker](https://docs.docker.com/engine/install/) with Docker Compose v2, `make` and Git.
+**Requirements:** [Docker](https://docs.docker.com/engine/install/) with Docker Compose v2.
 
-1. Download and extract the ZIP from the [releases page](https://github.com/27ds/steam-player-count-tracker/releases).
+1. Download and extract the ZIP from the [releases page](https://github.com/27ds/steam-player-count-tracker/releases)
 
-2. Create the environment file and set a database password:
+   or
+   ```sh
+   curl -fsSL https://api.github.com/repos/27ds/steam-player-count-tracker/releases/latest | jq -r '.assets[0] | "-o \(.name) \(.browser_download_url)"' | xargs -r curl -fL
+   unzip steam-player-count-tracker*
+   cd steam-player-count-tracker*
+   ```
+
+3. Create the environment file and set a database password:
 
    ```sh
    cp backend/.env.example backend/.env
@@ -91,7 +97,7 @@ More details: [contributing](CONTRIBUTING.md)
    Set `POSTGRES_PASSWORD`. Use only letters and digits, because characters like `@`, `:` or `/`
    break the database connection. `backend/.env` must never be committed.
 
-3. Start backend and frontend:
+4. Start backend and frontend:
 
    ```sh
    make backend-run
@@ -101,7 +107,7 @@ More details: [contributing](CONTRIBUTING.md)
    `make backend-run` checks that `backend/.env` exists, downloads the latest images and starts the
    backend and the database.
 
-4. Open the dashboard: <http://localhost:8080>
+5. Open the dashboard: <http://localhost:8080>
 
 To stop everything:
 
