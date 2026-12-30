@@ -38,22 +38,35 @@ until it is stopped.
 
 ## Startup Flow
 
-When the backend starts (`python src/main.py`), it goes through these steps in order:
+```mermaid
+    flowchart TD
+    start([python src/main.py]) --> signals[Register SIGTERM / SIGINT handler]
+    signals --> env[init_env_var: read environment variables]
+    env --> config[init_config: read and check config.toml]
+    config --> db[DBClient: connect, create tables]
+    db --> handle[HandleAPI: callbacks for the API]
+    handle --> api[APIApp: Flask routes]
+    api --> defaults{init_default_list?}
+    defaults -- Yes --> add[add_game for each default game ID]
+    defaults -- No --> grabber
+    add --> grabber[DataGrabber.start: background thread]
+    grabber --> server[Web server thread: serve_forever]
+    server --> wait[Main thread waits for stop_event]
+```
 
-1. **Prepare for stopping:** `docker stop` and Ctrl+C will later end the program cleanly.
-2. **Start logging:** From now on, every step writes a short message to the log.
-3. **Read the environment variables** from `backend/.env` (database address, host, port).
-   If one is missing, the program stops.
-4. **Read `config.toml`** and check the settings. If the file is missing or a setting is wrong,
-   the program stops.
-5. **Connect to the database** and create the tables if they do not exist yet.
-   If the database cannot be reached, the program stops.
-6. **Set up the API**, so it can answer requests from the frontend.
-7. **Add the default games** from `config.toml` (only if `init_default_list = true`).
-   Games that are already stored or unknown on Steam are skipped.
-8. **Start the data collection** in the background. From now on, the player counts are fetched regularly.
-9. **Start the web server** in the background, so the API can be reached.
-10. **Wait** until the program is told to stop.
+1. **Signals:** `SIGTERM` (sent by `docker stop`) and `SIGINT` (Ctrl+C) both call `handle_sigterm()`.
+2. **Logging:** Level `INFO`, format `time [LEVEL] module: message`.
+3. **Environment variables** and **config** are read and checked. If something is missing or invalid,
+   the program stops with exit code `1` (see [Error Handling](#error-handling)).
+4. **Database:** `DBClient` connects to PostgreSQL and creates the tables `games` and `game_infos`
+   if they do not exist yet.
+5. **API:** `APIApp` receives the methods of `HandleAPI` as callbacks. The API itself never talks to the
+   database or to Steam directly.
+6. **Default games:** If `init_default_list = true`, every ID from `default_game_id_list` is added.
+   Games that are already stored or unknown on Steam are skipped with a warning.
+7. **Data collection** starts in a background thread.
+8. **Web server** starts in its own thread on `APP_HOST:APP_PORT`.
+9. The **main thread** waits until `stop_event` is set.
 
 ---
 
@@ -116,20 +129,26 @@ See [API Documentation](api.md) for the HTTP status codes and response formats.
 
 ## Data Collection (`DataGrabber`)
 
-`DataGrabber` (`data_grabber.py`) runs in a background thread and is started by `main.py`. It works like this:
+`DataGrabber` (`data_grabber.py`) runs in a background thread and is started by `main.py`.
 
-1. **Wait for a good start time:** The first round starts on a fixed time grid (`sync_target`),
-   e.g. at the next full minute. So the measurements are taken at even times.
-2. **Go through all stored games:** For each game, ask Steam for the current player count
-   and save it in the database. Then wait 1 second before the next game, so Steam does not block the requests.
-3. **Use one time for the whole round:** All player counts of one round are saved with the same timestamp,
-   so they can be compared in the chart.
-4. **Skip failed requests:** If Steam does not answer for a game, that game is skipped in this round
-   and tried again in the next one.
-5. **Short pause:** After each round, wait `safety_delay` seconds.
-6. **Wait for the next round:** Sleep until the next round is due (`update_interval`).
-   If a round took longer than `update_interval`, a warning is logged and the next time slot is skipped.
-7. **Repeat** from step 2 until the backend is stopped. A stop request ends every waiting time immediately.
+```mermaid
+flowchart TD
+    start([start]) --> sync[Wait for the next sync_target grid point]
+    sync --> round[For each stored game: fetch player count, save it, wait 1 s]
+    round --> safety[Wait safety_delay]
+    safety --> check{Round longer than update_interval?}
+    check -- Yes --> warn[Log a warning, skip to the next time slot]
+    check -- No --> sleep
+    warn --> sleep[Sleep until the next update_interval slot]
+    sleep --> stop{stop_event set?}
+    stop -- No --> round
+    stop -- Yes --> done([end])
+```
+
+- All counts of one round share **one timestamp**, so they can be compared in the frontend.
+- A failed Steam request returns `-1`. That game is skipped for this round.
+- The 1 s pause between two games avoids `HTTP 429 (Too Many Requests)` from Steam.
+- Every wait uses `stop_event.wait()`, so a stop request ends the thread at once.
 
 ---
 
@@ -147,18 +166,19 @@ Both background threads are daemon threads, so they can never keep the program a
 
 ## Shutdown
 
-The backend stops cleanly when it is told to stop, either by `docker stop` (or `make backend-down`)
-or by pressing Ctrl+C in the terminal. It works like this:
+```mermaid
+sequenceDiagram
+    participant Docker as docker stop / Ctrl+C
+    participant Main as Main thread
+    participant Grabber as DataGrabber
+    participant Server as Web server
 
-1. **The stop request arrives:** The program notices it and sets a shared stop signal.
-   All parts of the backend can see this signal.
-2. **The data collection stops:** It notices the stop signal right away, even while it is waiting,
-   and ends its loop. A round that is running is not finished.
-3. **The web server stops:** It stops accepting new requests and is shut down.
-4. **The program waits a moment:** It gives the web server up to 5 seconds to finish, then ends.
-
-Because of this, `docker stop` does not have to wait or kill the backend. Without a clean shutdown,
-Docker would wait 10 seconds and then end the container by force.
+    Docker->>Main: SIGTERM / SIGINT
+    Main->>Main: handle_sigterm sets stop_event
+    Main->>Grabber: stop_event ends every wait
+    Main->>Server: server.shutdown(), server_close()
+    Main->>Server: join (max. 5 s)
+```
 
 `stop_event` is a `threading.Event` shared by all parts. When it is set, the main loop ends, the web
 server is shut down, and the data grabber leaves its loop at the next wait.
