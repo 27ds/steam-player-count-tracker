@@ -96,7 +96,7 @@ make backend-run
    nano backend/.env
    ```
   
-    Replace `YourPOSTGRES_PASSWORD` with a password of your choice.
+    Set `POSTGRES_PASSWORD` to a password of your choice.
     Optionally adjust the settings in `backend/config.toml` and `frontend/config.toml`.
 
 3. Start the application:
