@@ -22,9 +22,11 @@ It visualizes player activity trends over time.
 - [3. Scope (Project Scope v1.0)](#3-scope-project-scope-v10)
 - [4. Development Process and Community Rules](#4-development-process-and-community-rules)
 - [5. Setup](#5-setup)
-- [6. Using a Release](#6-using-a-release)
-- [7. Project structure](#7-project-structure)
+- [6. Usage](#6-usage)
+- [7. Documentation](#7-documentation)
+- [8. Project structure](#8-project-structure)
 - [AI Usage](#ai-usage)
+- [Gallery](#gallery)
 
 ## 1. Team & Roles
 
@@ -65,87 +67,154 @@ The data is displayed in a clear and understandable way.
 
 - **Code review:** Every pull request needs at least one approving review before it is merged into `main`.
 - **Branching:** Each issue is worked on in its own branch, named after the issue.
-- **Issue planning:** Every issue has a **priority** (3 - high / 2 - medium / 1 - low) and an estimated -
- **size** (XS / S / M / L / XL).
+- **Issue planning:** Every issue has a **priority** (3 - high / 2 - medium / 1 - low) and an estimated
+  **size** (XS / S / M / L / XL).
 - **Definition of Done:** Before an issue can be set to **Ready**, it needs a Definition of Done (DoD):
   a short checklist of what must be true for the issue to count as finished.
 
+More details: [contributing](CONTRIBUTING.md)
+
 ## 5. Setup
 
-Before starting docker set credentials:
+**Requirements:** [Docker](https://docs.docker.com/engine/install/) with Docker Compose v2.
 
-```sh
-cd backend
-cp .env.example .env
-nano .env  # add your credentials
-```
+1. Download and extract the ZIP from the [releases page](https://github.com/27ds/steam-player-count-tracker/releases)
 
-Then start the backend stack from the repository root:
+   or
 
-```sh
-make backend-run
-```
+   ```sh
+   curl -fsSL https://api.github.com/repos/27ds/steam-player-count-tracker/releases/latest
+   | jq -r '.assets[0] | "-o \(.name) \(.browser_download_url)"' | xargs -r curl -fL
+   unzip steam-player-count-tracker*
+   cd steam-player-count-tracker*
+   ```
 
-## 6. Using a Release
-
-1. Download and extract the ZIP from the [releases page](https://github.com/27ds/steam-player-count-tracker/releases).
-2. Create the environment file and set the database credentials:
+2. Create the environment file and set a database password:
 
    ```sh
    cp backend/.env.example backend/.env
    nano backend/.env
    ```
-  
-    Set `POSTGRES_PASSWORD` to a password of your choice.
-    Optionally adjust the settings in `backend/config.toml` and `frontend/config.toml`.
 
-3. Start the application:
+   Set `POSTGRES_PASSWORD`. Use only letters and digits, because characters like `@`, `:` or `/`
+   break the database connection. `backend/.env` must never be committed.
+
+3. Start backend and frontend:
 
    ```sh
-   make backend-up
+   make backend-run
    make frontend-up
    ```
 
-4. Open <http://localhost:8080>.
+   `make backend-run` checks that `backend/.env` exists, downloads the latest images and starts the
+   backend and the database.
 
-Docker pulls the images from GHCR on the first start. No build is required.
+4. Open the dashboard: <http://localhost:8080>
+
+To stop everything:
+
+```sh
+make frontend-down
+make backend-down
+```
+
+The collected data is kept in the Docker volume of the database. All settings are described in
+[Configuration](docs/configuration.md).
 
 ---
 
-## 7. Project structure
+## 6. Usage
+
+- **Dashboard:** Shows all tracked games, a line chart of the player count and the current, peak and
+  average player count.
+- **Timeframe:** "24h", "7 days" and "30 days" always show the whole timeframe up to now.
+  "All" shows the time from the first to the last measurement.
+- **Gaps:** If no player count could be collected for more than one hour, the chart shows a gap.
+- **Add a game:** Enter the Steam app ID, e.g. `730` for Counter-Strike 2. The ID is the number in the
+  Steam store link of the game.
+- **Remove a game:** Select it and click "Remove game". This also deletes its collected data.
+- **Backend API:** <http://localhost:8000/api/health>, see [API Documentation](docs/api.md).
+
+---
+
+## 7. Documentation
+
+| Document | Content |
+| --- | --- |
+| [Architecture](docs/architecture.md) | Context, container and component diagrams |
+| [Configuration](docs/configuration.md) | All settings in `backend/.env`, `backend/config.toml` and `frontend/config.toml` |
+| [Backend Main Program](docs/main.md) | Startup, data collection, threads and shutdown of `main.py` |
+| [API](docs/api.md) | Endpoints, responses and status codes of the backend API |
+| [DB Client](docs/db_client.md) | Database schema and methods of the database client |
+| [Docker Setup](docs/docker.md) | Containers, build targets and CI images |
+| [Release](docs/release.md) | Versioning, release workflow and published images |
+| [Contributing](CONTRIBUTING.md) | Branch names, commit messages, checks and pull requests |
+
+---
+
+## 8. Project structure
 
 ```text
-Steam-Player-Count-Tracker/
-├── .github/workflows/       # CI/CD pipelines
-│   └── ci.yml               # runs lint, typecheck and build on every push / pull request
-├── backend/                 # Backend service (Python, pyproject.toml, Dockerfile, etc.)
-│   ├── src/                 # Application source code
+steam-player-count-tracker/
+├── .github/
+│   ├── ISSUE_TEMPLATE/          # Templates for bugs, features and documentation
+│   ├── workflows/
+│   │   ├── Markdown.yml         # Markdown lint, link check and spellcheck
+│   │   ├── Python.yml           # Backend format, lint, typecheck and unit tests
+│   │   ├── Release.yml          # Builds and publishes a release
+│   │   └── Test_image.yml       # Builds the CI image for the backend
+│   └── pull_request_template.md
+├── assets/                      # Logo
+├── backend/                     # Collects player counts and provides the API
+│   ├── src/
+│   │   ├── main.py              # Entry point: starts all parts
+│   │   ├── api.py               # Flask API routes
+│   │   ├── data_grabber.py      # Background thread that collects player counts
+│   │   ├── db_client.py         # PostgreSQL access
+│   │   └── steam_client.py      # Steam Web API requests
+│   ├── tests/                   # Unit tests
+│   ├── config.toml              # Collection interval and default games
+│   ├── .env.example             # Template for backend/.env (database login, port)
 │   ├── Dockerfile
-│   ├── Makefile             # Shortcut commands for build, run, lint, and typecheck
-│   ├── docker-compose.yaml  # Central Docker configuration for orchestration
-│   └── pyproject.toml       # Python dependencies and tool settings
-│   └── .env.example         # Add Database Password into env File
-├── docs/
-│   ├── architecture.md      # System overview: components and how they interact
-│   ├── dev_environment.md   # How to set up and run the project locally
-│   └── retro.md             # Sprint retrospectives: what went well, what to improve
-├── frontend/                # Web-based frontend (package.json, Dockerfile, etc.)
-│   ├── src/                 # Frontend source code
+│   ├── docker-compose.yaml      # Released backend image and PostgreSQL database
+│   ├── docker-compose.dev.yaml  # Development override (local code)
+│   └── pyproject.toml           # Python dependencies and tool settings
+├── frontend/                    # Web dashboard
+│   ├── src/
+│   │   ├── main.py              # Entry point of the frontend server
+│   │   ├── web.py               # Flask routes, forwards requests to the backend
+│   │   ├── api_client.py        # HTTP client for the backend API
+│   │   ├── static/              # JavaScript, CSS and logo
+│   │   └── templates/           # HTML page
+│   ├── tests/                   # Unit tests
+│   ├── config.toml              # Port and backend address
 │   ├── Dockerfile
-│   ├── Makefile             # Shortcut commands for build, run, lint, and typecheck
-│   └── docker-compose.yaml  # Docker configuration for the frontend service
-├── .dockerignore
-├── .editorconfig            # Coding styles & whitespace standardization for editors
-├── .env.example             # Template for environment variables; copy to .env (never commit .env)
+│   ├── docker-compose.yaml      # Released frontend image
+│   ├── docker-compose.dev.yaml  # Development override (local code)
+│   └── pyproject.toml
+├── docs/                        # Project documentation
+├── tools/markdown/              # Docker image and word list for the Markdown checks
+├── .editorconfig                # Editor settings (indentation, line endings)
+├── .gitattributes               # Files left out of the release ZIP
 ├── .gitignore
-├── README.md                # Project overview, quick start and links to docs
-├── config.conf              # Configuration file (e.g., ports, etc.)
-└── version
+├── .markdownlint-cli2.yaml      # Markdown lint rules
+├── CONTRIBUTING.md
+├── LICENSE
+├── Makefile                     # Shortcut commands for Docker, checks and tests
+├── README.md
+└── version                      # Current version number
 ```
 
 ---
 
 ## AI Usage
 
-The documentation was originally written manually and subsequently refined with AI
-assistance to optimize its structure, grammar, and clarity.
+- **Documentation:** Originally written manually and subsequently refined with AI
+  assistance to optimize its structure, grammar, and clarity.
+- **Frontend:** Developed with AI assistance (Claude).
+
+---
+
+## Gallery
+
+![screenshot_web_gui](assets/screenshot_steam_player_count_tracker.png)
