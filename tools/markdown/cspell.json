@@ -13,7 +13,9 @@
         "healthcheck",
         "PYTHONPATH",
         "jsonify",
-        "opencontainers"
+        "opencontainers",
+        "Werkzeug",
+        "mydb"
     ],
     "ignorePaths": [
         "__pycache__/**"

@@ -10,7 +10,6 @@ until it is stopped.
   - [Table of Contents](#table-of-contents)
   - [Responsibilities](#responsibilities)
   - [Startup Flow](#startup-flow)
-  - [Startup Flow](#startup-flow-1)
   - [Environment Variables](#environment-variables)
   - [Configuration (`config.toml`)](#configuration-configtoml)
   - [API Callbacks (`HandleAPI`)](#api-callbacks-handleapi)
@@ -36,8 +35,6 @@ until it is stopped.
 | Stop cleanly on `docker stop` / Ctrl+C | `handle_sigterm()` and `stop_event` |
 
 ---
-
-## Startup Flow
 
 ## Startup Flow
 
