@@ -11,7 +11,6 @@ until it is stopped.
   - [Responsibilities](#responsibilities)
   - [Startup Flow](#startup-flow)
   - [Settings](#settings)
-  - [Configuration (`config.toml`)](#configuration-configtoml)
   - [API Callbacks (`HandleAPI`)](#api-callbacks-handleapi)
   - [Data Collection (`DataGrabber`)](#data-collection-datagrabber)
   - [Threads](#threads)
@@ -81,23 +80,6 @@ If a value is missing or invalid, `main.py` logs an error and stops with exit co
 (see [Error Handling](#error-handling)).
 
 All settings, their defaults and the checks are described in [Configuration](configuration.md).
-
----
-
-## Configuration (`config.toml`)
-
-`backend/config.toml` is read by `init_config()`.
-
-| Setting | Type | Meaning |
-| --- | --- | --- |
-| `update_interval` | int, > 0 | Seconds between two collection rounds |
-| `sync_target` | int, > 0 | Start rounds on a time grid, e.g. `60` = at full minutes |
-| `safety_delay` | int, > 0 | Minimum wait in seconds after each round |
-| `games.init_default_list` | bool | Add the default games at startup |
-| `games.default_game_id_list` | list of int | Steam app IDs of the default games |
-
-The three time settings are checked at startup. The program stops with exit code `1` if one of them is
-missing, not an integer (e.g. `"120"` or `60.5`), or not greater than `0`.
 
 ---
 
