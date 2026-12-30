@@ -48,6 +48,7 @@ Optionally, the host and port of the backend can be changed (defaults shown):
 APP_HOST="0.0.0.0"
 APP_PORT="8000"
 ```
+
 The Makefile targets `backend-up` and `backend-run` verify that `backend/.env`
 exists and abort with a hint if it is missing.
 
