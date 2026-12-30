@@ -17,12 +17,15 @@ It visualizes player activity trends over time.
 
 ---
 
-- [1. Team \& Roles](#1-team--roles)
-- [2. Project Idea \& Architecture Overview](#2-project-idea--architecture-overview)
-- [3. Scope (Project Scope v1.0)](#3-scope-project-scope-v10)
-- [4. Development Process and Community Rules](#4-development-process-and-community-rules)
-- [5. Setup](#5-setup)
-- [6. Project structure](#6-project-structure)
+- [Steam Player Count Tracker](#steam-player-count-tracker)
+  - [1. Team \& Roles](#1-team--roles)
+  - [2. Project Idea \& Architecture Overview](#2-project-idea--architecture-overview)
+  - [3. Scope (Project Scope v1.0)](#3-scope-project-scope-v10)
+  - [4. Development Process and Community Rules](#4-development-process-and-community-rules)
+  - [5. Setup](#5-setup)
+  - [6. Using a Release](#6-using-a-release)
+  - [7. Project structure](#7-project-structure)
+  - [AI Usage](#ai-usage)
 
 ## 1. Team & Roles
 
@@ -84,7 +87,33 @@ Then start the backend stack from the repository root:
 make backend-run
 ```
 
-## 6. Project structure
+## 6. Using a Release
+
+1. Download and extract the ZIP from the [releases page](https://github.com/27ds/steam-player-count-tracker/releases).
+2. Create the environment file and set the database credentials:
+
+   ```sh
+   cp backend/.env.example backend/.env
+   nano backend/.env
+   ```
+  
+    Replace `YourPOSTGRES_PASSWORD` with a password of your choice.
+    Optionally adjust the settings in `backend/config.toml` and `frontend/config.toml`.
+
+3. Start the application:
+
+   ```sh
+   make backend-up
+   make frontend-up
+   ```
+
+4. Open <http://localhost:8080>.
+
+Docker pulls the images from GHCR on the first start. No build is required.
+
+---
+
+## 7. Project structure
 
 ```text
 Steam-Player-Count-Tracker/

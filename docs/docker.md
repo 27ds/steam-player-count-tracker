@@ -6,11 +6,18 @@ defined in a single multi-stage `Dockerfile` (`base`, `ci`, `runtime`, and `dev`
 
 ## Table of Contents
 
-- [Prerequisites & Environment Variables](#prerequisites--environment-variables)
-- [Architecture & Startup Flow](#architecture--startup-flow)
-- [Building & Running Containers](#building--running-containers)
-- [Container Targets](#container-targets)
-- [CI/CD Pipeline](#cicd-pipeline)
+- [Docker Setup](#docker-setup)
+  - [Table of Contents](#table-of-contents)
+  - [Prerequisites \& Environment Variables](#prerequisites--environment-variables)
+  - [Architecture \& Startup Flow](#architecture--startup-flow)
+  - [Building \& Running Containers](#building--running-containers)
+    - [Using the Makefile (Recommended)](#using-the-makefile-recommended)
+    - [Using Docker Compose Directly](#using-docker-compose-directly)
+  - [Container Targets](#container-targets)
+    - [`runtime` (Production)](#runtime-production)
+    - [`dev` (Local Development)](#dev-local-development)
+    - [`ci` (CI/CD)](#ci-cicd)
+  - [CI/CD Pipeline](#cicd-pipeline)
 
 ---
 
@@ -35,6 +42,12 @@ POSTGRES_USER="postgres"
 POSTGRES_PASSWORD="YourPOSTGRES_PASSWORD"
 ```
 
+Optionally, the host and port of the backend can be changed (defaults shown):
+
+```env
+APP_HOST="0.0.0.0"
+APP_PORT="8000"
+```
 The Makefile targets `backend-up` and `backend-run` verify that `backend/.env`
 exists and abort with a hint if it is missing.
 
@@ -72,16 +85,16 @@ Docker Buildx is required.
 
 Shortcut targets are provided in the root `Makefile`:
 
-- **Build runtime container:**
-
-  ```sh
-  make backend-build
-  ```
-
 - **Build development container:**
 
   ```sh
   make backend-build-dev
+  ```
+
+- **Start stack (prebuilt image):**
+
+  ```sh
+  make backend-up
   ```
 
 - **Run the full stack (recommended):** verifies the environment file, pulls
@@ -94,7 +107,13 @@ Shortcut targets are provided in the root `Makefile`:
 - **Start stack:**
 
   ```sh
-  make backend-up
+  make backend-up-dev
+  ```
+
+- **Open a shell in the development container**
+
+  ```sh
+  make backend-shell
   ```
 
 - **Pull images:** downloads the latest base images (services that are built
@@ -121,7 +140,7 @@ Shortcut targets are provided in the root `Makefile`:
 - **Start the runtime stack:**
 
   ```sh
-  cd backend && docker compose up --build
+  cd backend && docker compose up -d
   ```
 
 - **Stop all containers:**
