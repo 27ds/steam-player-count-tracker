@@ -156,6 +156,17 @@ function isIsolated(data, index) {
     return gapBefore && gapAfter;
 }
 
+// x-axis limits. With a timeframe (24h, 7 days, 30 days) the axis always shows the
+// whole timeframe up to now, even if there is no data for part of it.
+// With "All" (range 0) it goes from the first to the last data point.
+function xAxisRange(data, range, now) {
+    if (range) return { min: now - range, max: now };
+    return {
+        min: data.length ? data[0].x : undefined,
+        max: data.length ? data[data.length - 1].x : undefined,
+    };
+}
+
 function renderChart(points) {
     if (typeof Chart === "undefined") {
         toast("Chart library could not be loaded.", true);
@@ -163,9 +174,7 @@ function renderChart(points) {
     }
 
     const data = points.map((p) => ({ x: p.t, y: p.y }));
-    // x-axis exactly from first to last data point (no empty space)
-    const xMin = data.length ? data[0].x : undefined;
-    const xMax = data.length ? data[data.length - 1].x : undefined;
+    const { min: xMin, max: xMax } = xAxisRange(data, state.range, Date.now());
 
     if (state.chart) {
         state.chart.data.datasets[0].data = data;

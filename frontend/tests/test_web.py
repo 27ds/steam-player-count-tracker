@@ -85,7 +85,7 @@ class TestChartScript(unittest.TestCase):
 
     The chart is drawn in the browser by JavaScript, so these tests cannot
     run it. They check that the served script still contains the settings
-    that keep gaps in the data visible.
+    that keep gaps in the data visible and show the whole selected timeframe.
     """
 
     def setUp(self) -> None:
@@ -112,6 +112,15 @@ class TestChartScript(unittest.TestCase):
         """A single measurement between two gaps is drawn as a dot."""
         self.assertIn("function isIsolated(", self.script)
         self.assertIn("isIsolated(ctx.dataset.data, ctx.dataIndex)", self.script)
+
+    def test_axis_shows_whole_timeframe(self) -> None:
+        """With 24h / 7 days / 30 days the x-axis spans the whole timeframe."""
+        self.assertIn("function xAxisRange(", self.script)
+        self.assertIn("if (range) return { min: now - range, max: now };", self.script)
+
+    def test_chart_uses_selected_timeframe(self) -> None:
+        """The chart takes its x-axis limits from the selected timeframe."""
+        self.assertIn("xAxisRange(data, state.range, Date.now())", self.script)
 
 
 if __name__ == "__main__":
