@@ -127,7 +127,7 @@ The collected data is kept in the Docker volume of the database. All settings ar
    cp backend/.env.example backend/.env
    nano backend/.env
    ```
-  
+
     Set `POSTGRES_PASSWORD` to a password of your choice.
     Optionally adjust the settings in `backend/config.toml` and `frontend/config.toml`.
 
@@ -238,5 +238,4 @@ steam-player-count-tracker/
 
 ## Gallery
 
-Placeholder, will be replaced
-![Placeholder](assets/steam_player_count_tracker_logo.svg)
+![screenshot_web_gui](assets/screenshot_steam_player_count_tracker.png)
