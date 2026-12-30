@@ -17,7 +17,7 @@ body:
       label: Steps to reproduce
       description: How can the problem be reproduced?
       placeholder: |
-        1. Run `make backend-test-db`
+        1. Run `make backend-build-dev`
         2. ...
     validations:
       required: false
