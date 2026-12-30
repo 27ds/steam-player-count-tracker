@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from types import FrameType
 from typing import Any
+from urllib.parse import urlparse
 
 from werkzeug.serving import make_server
 
@@ -116,6 +117,13 @@ def init_env_var() -> dict[str, str | None]:
     env_vars["APP_PORT"] = os.environ.get("APP_PORT")
     if None in env_vars.values():
         logger.error("Environment variables not set! (Look at readme for help.)")
+        sys.exit(1)
+    parsed_dsn = urlparse(str(env_vars["dsn"]))
+    if not parsed_dsn.password:
+        logger.error(
+            "Database password is not set! "
+            "Set POSTGRES_PASSWORD in backend/.env (look at readme for help.)"
+        )
         sys.exit(1)
     logger.info("Environment variables loaded")
     return env_vars

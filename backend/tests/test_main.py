@@ -19,9 +19,11 @@ init_default_list = true
 default_game_id_list = [730, 570]
 """
 
-VALID_ENV = { "DATABASE_URL": "postgresql://user:password@db:0987/mydb",
-            "APP_HOST": "0.0.0.0", #noqa: S104
-            "APP_PORT": "8000"}
+VALID_ENV = {
+    "DATABASE_URL": "postgresql://user:password@db:0987/mydb",
+    "APP_HOST": "0.0.0.0",  # noqa: S104
+    "APP_PORT": "8000",
+}
 
 
 class TestHandleAPIGetGames(unittest.TestCase):
@@ -40,6 +42,7 @@ class TestHandleAPIGetGames(unittest.TestCase):
         db = MagicMock()
         db.get_games.return_value = []
         self.assertEqual(HandleAPI(db).get_games(), [])
+
 
 @patch("src.main.SteamClient.get_game_name")
 class TestHandleAPIAddGame(unittest.TestCase):
@@ -92,6 +95,7 @@ class TestHandleAPIAddGame(unittest.TestCase):
 
         self.db.game_exists.assert_called_once_with(570)
 
+
 class TestHandleAPIRemoveGame(unittest.TestCase):
     """Tests for HandleAPI.remove_game()."""
 
@@ -119,7 +123,6 @@ class TestHandleAPIRemoveGame(unittest.TestCase):
 
         self.assertFalse(result)
         self.db.remove_game.assert_not_called()
-
 
 
 class TestHandleAPIGetData(unittest.TestCase):
@@ -192,6 +195,23 @@ class TestInitEnvVar(unittest.TestCase):
                 init_env_var()
             self.assertEqual(caught.exception.code, 1)
 
+    def test_blank_database_password_exits(self) -> None:
+        """A DSN without a password stops the program with exit code 1."""
+        passwordless_dsns = [
+            "postgresql://user:@db:5432/mydb",
+            "postgresql://user@db:5432/mydb",
+        ]
+        for dsn in passwordless_dsns:
+            env = {**VALID_ENV, "DATABASE_URL": dsn}
+            with (
+                self.subTest(dsn=dsn),
+                patch.dict("os.environ", env, clear=True),
+                self.assertLogs("src.main", level="ERROR"),
+                self.assertRaises(SystemExit) as caught,
+            ):
+                init_env_var()
+            self.assertEqual(caught.exception.code, 1)
+
 
 class TestInitConfig(unittest.TestCase):
     """Tests for init_config()."""
@@ -203,8 +223,10 @@ class TestInitConfig(unittest.TestCase):
 
     def assert_exits(self, content: bytes) -> None:
         """Check that this config content stops the program with exit code 1."""
-        with (self.assertLogs("src.main", level="ERROR"),
-            self.assertRaises(SystemExit) as caught):
+        with (
+            self.assertLogs("src.main", level="ERROR"),
+            self.assertRaises(SystemExit) as caught,
+        ):
             self.load(content)
         self.assertEqual(caught.exception.code, 1)
 
@@ -220,9 +242,11 @@ class TestInitConfig(unittest.TestCase):
 
     def test_missing_file_exits(self) -> None:
         """No config.toml: exit code 1."""
-        with (patch("src.main.open", side_effect=FileNotFoundError, create=True),
+        with (
+            patch("src.main.open", side_effect=FileNotFoundError, create=True),
             self.assertLogs("src.main", level="ERROR"),
-            self.assertRaises(SystemExit) as caught):
+            self.assertRaises(SystemExit) as caught,
+        ):
             init_config()
         self.assertEqual(caught.exception.code, 1)
 
@@ -275,6 +299,7 @@ class TestHandleSigterm(unittest.TestCase):
         """SIGINT (Ctrl+C) uses the same handler and also sets the event."""
         handle_sigterm(signal.SIGINT, None)
         self.assertTrue(main.stop_event.is_set())
+
 
 if __name__ == "__main__":
     unittest.main()

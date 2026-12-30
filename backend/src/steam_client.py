@@ -12,6 +12,16 @@ class SteamClient:
 
     @staticmethod
     def _request_data(base_url: str, params: dict[str, int]) -> dict:
+        """Send a GET request to the Steam API and return the JSON response.
+
+        Args:
+            base_url: The Steam API endpoint to query.
+            params: The query parameters of the request.
+
+        Returns:
+            dict: The parsed JSON response if the server answers with 200,
+            otherwise an empty dict (request errors are logged).
+        """
         try:
             response: requests.models.Response = requests.get(
                 base_url, params=params, timeout=10
