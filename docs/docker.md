@@ -49,6 +49,9 @@ APP_HOST="0.0.0.0"
 APP_PORT="8000"
 ```
 
+The Makefile targets `backend-up` and `backend-run` verify that `backend/.env`
+exists and abort with a hint if it is missing.
+
 ---
 
 ## Architecture & Startup Flow
@@ -95,7 +98,14 @@ Shortcut targets are provided in the root `Makefile`:
   make backend-up
   ```
 
-- **Start stack with local code:**
+- **Run the full stack (recommended):** verifies the environment file, pulls
+  the latest images, and starts the stack:
+
+  ```sh
+  make backend-run
+  ```
+
+- **Start stack:**
 
   ```sh
   make backend-up-dev
@@ -105,6 +115,13 @@ Shortcut targets are provided in the root `Makefile`:
 
   ```sh
   make backend-shell
+  ```
+
+- **Pull images:** downloads the latest base images (services that are built
+  locally are skipped):
+
+  ```sh
+  make backend-pull
   ```
 
 - **Stop stack:**

@@ -1,11 +1,25 @@
-.PHONY: backend-up backend-down backend-update backend-build backend-up-dev backend-shell backend-format backend-lint backend-typecheck backend-check backend-check-ci backend-unittest-steam_client backend-unittest-db_client backend-unittest-api backend-unittest-main backend-unittest frontend-up frontend-down frontend-update frontend-build frontend-up-dev frontend-shell frontend-format frontend-lint frontend-typecheck frontend-check frontend-check-ci frontend-unittest-api_client frontend-unittest-web frontend-unittest doku-build doku-lint doku-spellchecking doku-check
+.PHONY: backend-check-env backend-up backend-pull backend-run backend-down backend-update backend-build-dev backend-up-dev backend-shell backend-format backend-lint backend-typecheck backend-unittest-steam_client backend-unittest-db_client backend-unittest-api backend-unittest-main backend-check backend-unittest frontend-up frontend-down frontend-update frontend-build-dev frontend-up-dev frontend-shell frontend-format frontend-lint frontend-typecheck frontend-unittest-api_client frontend-unittest-web frontend-check frontend-unittest doku-build doku-lint doku-spellchecking doku-check
 
 # ===============================================================
 # BACKEND
 # ===============================================================
+backend-check-env:
+	@if [ ! -f backend/.env ]; then \
+		echo "Error: Environment file backend/.env not found!"; \
+		echo "Create it from the example file and set your database credentials:"; \
+		echo "    cp backend/.env.example backend/.env"; \
+		echo "See README.md and docs/docker.md for more information."; \
+		exit 1; \
+	fi
+
 # --- run released image (pulled from ghcr.io) ---
-backend-up:
+backend-up: backend-check-env
 	docker compose -f ./backend/docker-compose.yaml up -d
+
+backend-pull:
+	docker compose -f ./backend/docker-compose.yaml pull --ignore-buildable
+
+backend-run: backend-check-env backend-pull backend-up
 
 backend-down:
 	docker compose -f ./backend/docker-compose.yaml down
@@ -20,7 +34,7 @@ backend-build-dev:
 backend-up-dev:
 	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml up -d
 
-backend-shell:
+backend-shell: backend-check-env
 	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml run --rm app bash
 
 backend-format:
