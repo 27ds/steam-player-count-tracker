@@ -79,7 +79,9 @@ More details: [contributing](CONTRIBUTING.md)
 
 **Requirements:** [Docker](https://docs.docker.com/engine/install/) with Docker Compose v2, `make` and Git.
 
-1. Create the environment file and set a database password:
+1. Download and extract the ZIP from the [releases page](https://github.com/27ds/steam-player-count-tracker/releases).
+
+2. Create the environment file and set a database password:
 
    ```sh
    cp backend/.env.example backend/.env
@@ -89,7 +91,7 @@ More details: [contributing](CONTRIBUTING.md)
    Set `POSTGRES_PASSWORD`. Use only letters and digits, because characters like `@`, `:` or `/`
    break the database connection. `backend/.env` must never be committed.
 
-2. Start backend and frontend:
+3. Start backend and frontend:
 
    ```sh
    make backend-run
@@ -99,7 +101,7 @@ More details: [contributing](CONTRIBUTING.md)
    `make backend-run` checks that `backend/.env` exists, downloads the latest images and starts the
    backend and the database.
 
-3. Open the dashboard: <http://localhost:8080>
+4. Open the dashboard: <http://localhost:8080>
 
 To stop everything:
 
@@ -111,33 +113,9 @@ make backend-down
 The collected data is kept in the Docker volume of the database. All settings are described in
 [Configuration](docs/configuration.md).
 
-## 6. Using a Release
-
-1. Download and extract the ZIP from the [releases page](https://github.com/27ds/steam-player-count-tracker/releases).
-2. Create the environment file and set the database credentials:
-
-   ```sh
-   cp backend/.env.example backend/.env
-   nano backend/.env
-   ```
-
-    Set `POSTGRES_PASSWORD` to a password of your choice.
-    Optionally adjust the settings in `backend/config.toml` and `frontend/config.toml`.
-
-3. Start the application:
-
-   ```sh
-   make backend-up
-   make frontend-up
-   ```
-
-4. Open <http://localhost:8080>.
-
-Docker pulls the images from GHCR on the first start. No build is required.
-
 ---
 
-## 7. Usage
+## 6. Usage
 
 - **Dashboard:** Shows all tracked games, a line chart of the player count and the current, peak and
   average player count.
@@ -151,7 +129,7 @@ Docker pulls the images from GHCR on the first start. No build is required.
 
 ---
 
-## 8. Documentation
+## 7. Documentation
 
 | Document | Content |
 | --- | --- |
@@ -166,7 +144,7 @@ Docker pulls the images from GHCR on the first start. No build is required.
 
 ---
 
-## 9. Project structure
+## 8. Project structure
 
 ```text
 steam-player-count-tracker/
