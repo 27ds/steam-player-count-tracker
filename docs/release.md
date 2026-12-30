@@ -65,27 +65,31 @@ because `main` is protected and can only be changed via pull requests.
 
 ```mermaid
 flowchart TD
-    start([Run workflow]) --> version[Calculate new version from latest tag]
-    version --> tests{Unit tests passed?}
-    tests -- No --> abort([Abort: nothing is published])
-    tests -- Yes --> build[Build runtime images]
+    start([Run workflow on main]) --> python[Python Pipeline]
+    start --> markdown[Markdown Pipeline]
+    python --> passed{Both pipelines passed?}
+    markdown --> passed
+    passed -- No --> stop([Release cancelled])
+    passed -- Yes --> version[Calculate new version from latest tag]
+    version --> build[Build runtime images]
     build --> push[Push images to GHCR]
-    push --> tag[Commit version file and push tag vX.Y.Z]
-    tag --> zip[Build release ZIP]
-    zip --> release[Create GitHub release]
+    push --> tag[Commit version file and push tag]
+    tag --> archive[Build release ZIP with pinned image versions]
+    archive --> release[Create GitHub release]
     release --> pr[Open PR to update version file on main]
 ```
 
 | Step | Description |
-| :--- | :--- |
-| Calculate new version | Reads the latest `v*` tag and increases it according to the selected bump. |
-| Run tests | Runs `make backend-unittest` and `make frontend-unittest`. If a test fails, the release is aborted before anything is published. |
-| Build runtime images | Builds the `runtime` target of backend and frontend. |
-| Push images to GHCR | Pushes both images with the tags `X.Y.Z` and `latest`. Done **before** tagging, so a failed push does not leave a tag behind. |
-| Commit version and tag | Writes the new version into `version` on a detached commit and pushes only the tag (not `main`). |
-| Build release ZIP | Packs the files needed to run the release and pins the images to the released version. |
-| Create GitHub release | Creates the release with generated release notes and attaches the ZIP. |
-| Open PR | Opens a pull request that updates the `version` file on `main`. |
+| --- | --- |
+| Python Pipeline | Formatting, linting, type checking and unit tests of the backend (`Python.yml`) |
+| Markdown Pipeline | Linting, link check and spell check of the documentation (`Markdown.yml`) |
+| Calculate new version | Reads the latest `v*` tag and increases it by `patch`, `minor` or `major` |
+| Build runtime images | Builds the `runtime` target of backend and frontend |
+| Push images to GHCR | Pushes both images with the tags `X.Y.Z` and `latest` |
+| Commit version and tag | Writes the version file and pushes only the tag (main is protected) |
+| Build release archive | Packs compose files, config, Makefile, README, LICENSE and version into a ZIP and pins the image versions |
+| Create GitHub release | Creates the release with generated notes and the ZIP |
+| Open PR | Opens a PR that updates the version file on main |
 
 ---
 
