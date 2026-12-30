@@ -1,14 +1,8 @@
-.PHONY: backend-build backend-build-dev backend-check-env backend-up backend-pull backend-run backend-down backend-shell backend-init_default_games backend-format backend-lint backend-typecheck backend-unittest-steam_client backend-unittest-db_client backend-unittest-api backend-unittest-main backend-check backend-unittest frontend-build frontend-build-dev frontend-up frontend-down frontend-shell frontend-format frontend-lint frontend-typecheck frontend-unittest-api_client frontend-unittest-web frontend-check frontend-unittest doku-build doku-lint doku-spellchecking doku-check
+.PHONY: backend-check-env backend-up backend-pull backend-run backend-down backend-update backend-build-dev backend-up-dev backend-shell backend-format backend-lint backend-typecheck backend-unittest-steam_client backend-unittest-db_client backend-unittest-api backend-unittest-main backend-check backend-unittest frontend-up frontend-down frontend-update frontend-build-dev frontend-up-dev frontend-shell frontend-format frontend-lint frontend-typecheck frontend-unittest-api_client frontend-unittest-web frontend-check frontend-unittest doku-build doku-lint doku-spellchecking doku-check
 
 # ===============================================================
 # BACKEND
 # ===============================================================
-backend-build:
-	docker compose -f ./backend/docker-compose.yaml build
-
-backend-build-dev:
-	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml build
-
 backend-check-env:
 	@if [ ! -f backend/.env ]; then \
 		echo "Error: Environment file backend/.env not found!"; \
@@ -18,6 +12,7 @@ backend-check-env:
 		exit 1; \
 	fi
 
+# --- run released image (pulled from ghcr.io) ---
 backend-up: backend-check-env
 	docker compose -f ./backend/docker-compose.yaml up -d
 
@@ -39,7 +34,7 @@ backend-build-dev:
 backend-up-dev:
 	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml up -d
 
-backend-shell:
+backend-shell: backend-check-env
 	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml run --rm app bash
 
 backend-format:
