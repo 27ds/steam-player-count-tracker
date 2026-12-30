@@ -59,7 +59,7 @@ backend-unittest-api:
 	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml run --rm --no-deps app python -m unittest tests.test_api -v
 
 backend-unittest-main:
-	docker compose -f ./backend/docker-compose.yaml run --rm --no-deps -e PYTHONPATH=src app python -m unittest tests.test_main -v
+	docker compose -f ./backend/docker-compose.yaml -f ./backend/docker-compose.dev.yaml run --rm --no-deps -e PYTHONPATH=src app python -m unittest tests.test_main -v
 
 backend-check: backend-format backend-lint backend-typecheck
 
