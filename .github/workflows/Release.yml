@@ -111,10 +111,22 @@ jobs:
         run: |
           image="${{ steps.version.outputs.image }}"
           version="${{ steps.version.outputs.new }}"
+          prev="${{ steps.version.outputs.prev_tag }}"
+
+          if [ -n "$prev" ]; then
+            range="$prev..origin/main"
+          else
+            range="origin/main"
+          fi
+          changes=$(git log "$range" --no-merges --pretty=format:'- %s (%h)' \
+            --invert-grep --grep='^chore: \(release\|bump version\)')
+
+          printf 'Docker images: `%s-backend:%s`, `%s-frontend:%s`\n\n## Änderungen\n%s\n' \
+            "$image" "$version" "$image" "$version" "$changes" > notes.md
+
           gh release create "${{ steps.version.outputs.tag }}" \
             --title "v$version" \
-            --notes "Docker images: \`$image-backend:$version\`, \`$image-frontend:$version\`" \
-            --generate-notes \
+            --notes-file notes.md \
             "${{ steps.archive.outputs.file }}"
 
       - name: Open PR to update version file
