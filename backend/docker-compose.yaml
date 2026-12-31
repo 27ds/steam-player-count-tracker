@@ -1,3 +1,4 @@
+name: steam-player-count-tracker-backend
 services:
   app:
     image: ghcr.io/27ds/steam-player-count-tracker-backend:latest
