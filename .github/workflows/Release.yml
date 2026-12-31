@@ -112,25 +112,27 @@ jobs:
         run: |
           image="${{ steps.version.outputs.image }}"
           version="${{ steps.version.outputs.new }}"
+          tag="${{ steps.version.outputs.tag }}"
           prev="${{ steps.version.outputs.prev_tag }}"
 
+          # Let GitHub generate the notes, one entry per pull request, e.g.:
+          # - PR title (#123) by @username
           if [ -n "$prev" ]; then
-            range="$prev..origin/main"
+            notes=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+              -f tag_name="$tag" -f previous_tag_name="$prev" --jq .body)
           else
-            range="origin/main"
-          fi
-          changes=$(git log "$range" --no-merges \
-            --pretty=format:'- %s (%h) – %an' \
-            --invert-grep --grep='^chore: \(release\|bump version\)')
-
-          if [ -z "$changes" ]; then
-            changes="_No changes since ${prev:-the first release}._"
+            notes=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
+              -f tag_name="$tag" --jq .body)
           fi
 
-          printf 'Docker images: `%s-backend:%s`, `%s-frontend:%s`\n\n## Änderungen\n%s\n' \
-            "$image" "$version" "$image" "$version" "$changes" > notes.md
+          if [ -z "${notes//[[:space:]]/}" ]; then
+            notes="_No changes since ${prev:-the first release}._"
+          fi
 
-          gh release create "${{ steps.version.outputs.tag }}" \
+          printf 'Docker images: `%s-backend:%s`, `%s-frontend:%s`\n\n%s\n' \
+            "$image" "$version" "$image" "$version" "$notes" > notes.md
+
+          gh release create "$tag" \
             --title "v$version" \
             --notes-file notes.md \
             "${{ steps.archive.outputs.file }}"
