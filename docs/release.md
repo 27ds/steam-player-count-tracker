@@ -14,6 +14,7 @@ For building and running the containers, see [Docker Setup](docker.md).
   - [Published Artifacts](#published-artifacts)
     - [Docker Images](#docker-images)
     - [Release ZIP](#release-zip)
+    - [Release Notes](#release-notes)
   - [Repository Settings](#repository-settings)
   - [Troubleshooting](#troubleshooting)
 
@@ -88,7 +89,7 @@ flowchart TD
 | Push images to GHCR | Pushes both images with the tags `X.Y.Z` and `latest` |
 | Commit version and tag | Writes the version file and pushes only the tag (main is protected) |
 | Build release archive | Packs compose files, config, Makefile, README, LICENSE and version into a ZIP and pins the image versions |
-| Create GitHub release | Creates the release with notes listing only the changes since the previous tag, plus the ZIP |
+| Create GitHub release | Creates the release with automatically generated notes since the previous tag, plus the ZIP |
 | Open PR | Opens a PR that updates the version file on main |
 
 ---
@@ -129,6 +130,11 @@ steam-player-count-tracker-vX.Y.Z/
 In the `docker-compose.yaml` files of the ZIP, `:latest` is replaced by `:X.Y.Z`.
 This way an older release always starts its own images, even if newer releases exist.
 In the repository the compose files keep `:latest`.
+
+### Release Notes
+
+Generated automatically by GitHub: one entry per pull request merged since the
+previous tag (e.g. "PR title (#123) by @username"), preceded by the Docker images line.
 
 ---
 
