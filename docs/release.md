@@ -88,7 +88,7 @@ flowchart TD
 | Push images to GHCR | Pushes both images with the tags `X.Y.Z` and `latest` |
 | Commit version and tag | Writes the version file and pushes only the tag (main is protected) |
 | Build release archive | Packs compose files, config, Makefile, README, LICENSE and version into a ZIP and pins the image versions |
-| Create GitHub release | Creates the release with generated notes and the ZIP |
+| Create GitHub release | Creates the release with notes listing only the changes since the previous tag, plus the ZIP |
 | Open PR | Opens a PR that updates the version file on main |
 
 ---
