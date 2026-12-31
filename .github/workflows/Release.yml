@@ -118,7 +118,8 @@ jobs:
           else
             range="origin/main"
           fi
-          changes=$(git log "$range" --no-merges --pretty=format:'- %s (%h)' \
+          changes=$(git log "$range" --no-merges \
+            --pretty=format:'- %s (%h) – %an' \
             --invert-grep --grep='^chore: \(release\|bump version\)')
 
           printf 'Docker images: `%s-backend:%s`, `%s-frontend:%s`\n\n## Änderungen\n%s\n' \
