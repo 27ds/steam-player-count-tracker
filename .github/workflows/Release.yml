@@ -51,8 +51,9 @@ jobs:
 
           echo "new=$new" >> "$GITHUB_OUTPUT"
           echo "tag=v$new" >> "$GITHUB_OUTPUT"
+          echo "prev_tag=$latest_tag" >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
-          echo "Release: $current -> $new"
+          echo "Release: $current -> $new (notes base: ${latest_tag:-none, first release})"
 
       - name: Build runtime images
         run: |
@@ -121,6 +122,10 @@ jobs:
           changes=$(git log "$range" --no-merges \
             --pretty=format:'- %s (%h) – %an' \
             --invert-grep --grep='^chore: \(release\|bump version\)')
+
+          if [ -z "$changes" ]; then
+            changes="_No changes since ${prev:-the first release}._"
+          fi
 
           printf 'Docker images: `%s-backend:%s`, `%s-frontend:%s`\n\n## Änderungen\n%s\n' \
             "$image" "$version" "$image" "$version" "$changes" > notes.md
