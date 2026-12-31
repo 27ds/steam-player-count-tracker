@@ -61,9 +61,12 @@ DATABASE_URL = postgresql://POSTGRES_USER:POSTGRES_PASSWORD@db:5432/mydb
 > break the `DATABASE_URL` and the backend cannot connect to the database.
 > `backend/.env` is ignored by Git and must never be committed.
 
-The database saves the user and password the first time it starts. If you change them later, the old
-values still apply. To start over with the new values, delete the database with
-`docker compose -f ./backend/docker-compose.yaml down -v`. This deletes all collected data.
+The database saves the user and password the first time it starts. If you change `POSTGRES_PASSWORD`
+later, the `db-password-sync` helper updates the stored password to match `.env` on the next start,
+so your data is preserved and the backend connects with the new password. Setting the same password
+again is a harmless no-op. Changing `POSTGRES_USER` is **not** handled by the helper; if you change
+the user you must start over, which deletes all collected data:
+`docker compose -f ./backend/docker-compose.yaml down -v`.
 
 **Checks at startup:** If `DATABASE_URL`, `APP_HOST` or `APP_PORT` is missing, or the password is empty,
 the backend logs an error and stops with exit code `1`. The Makefile targets that start the database
@@ -134,3 +137,6 @@ publishes on the host. If you change `APP_PORT` in `backend/.env`, change the po
 | --- | --- |
 | `backend/.env` or `backend/config.toml` | `make backend-down`, then `make backend-up` |
 | `frontend/config.toml` | `make frontend-down`, then `make frontend-up` |
+
+Changes to `POSTGRES_PASSWORD` in `backend/.env` are applied automatically on the next start: the
+`db-password-sync` helper updates the stored password while preserving all collected data.

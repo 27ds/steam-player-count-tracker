@@ -38,28 +38,38 @@ cp backend/.env.example backend/.env
 The backend refuses to start without a password. The Makefile targets `backend-up`, `backend-run` and
 `backend-shell` check that `backend/.env` exists and abort with a hint if it is missing.
 
+> **Changing the password later:** PostgreSQL only applies `POSTGRES_PASSWORD` when the data
+> volume is initialized on the very first start. On every later start the password stored in the
+> volume wins, so editing `POSTGRES_PASSWORD` in `backend/.env` alone would make the app fail to
+> authenticate. To keep the volume password in sync with `.env`, the stack runs a one-shot
+> `db-password-sync` helper before the app starts (see [Architecture & Startup Flow](#architecture--startup-flow)).
+> Your data is preserved; only the stored password is updated to match `.env`.
+
 All variables and their defaults are described in [Configuration](configuration.md).
 
 ---
 
 ## Architecture & Startup Flow
 
-The Compose stack consists of two main services:
+The Compose stack consists of three services:
 
 | Service | Image / Target | Description |
 | :--- | :--- | :--- |
 | **`app`** | `Dockerfile` (`runtime` / `dev`) | Runs the Python application (`python src/main.py`) and connects to the database via `DATABASE_URL`. |
 | **`db`** | `postgres:18` | PostgreSQL database with persistent storage (`db_data` volume) and a `pg_isready` healthcheck. |
+| **`db-password-sync`** | `postgres:18` | One-shot helper that aligns the password stored in the `db_data` volume with `POSTGRES_PASSWORD` from `.env`. It shares the `db` network namespace, so it connects over the trusted `127.0.0.1` route without needing the old password. |
 
-The `app` service uses `depends_on` with `condition: service_healthy` to ensure
-the database is ready to accept connections before `src/main.py` starts:
+The `app` service uses `depends_on` to wait for both the database to become healthy and the
+`db-password-sync` helper to finish (`service_completed_successfully`), so the app never starts
+before the stored password matches `.env`:
 
 ```mermaid
 flowchart TD
     start([Start]) --> db[Start db container]
     db --> health{DB healthcheck passed?}
     health -- No --> health
-    health -- Yes --> app[Start app container: python src/main.py]
+    health -- Yes --> sync[Run db-password-sync: set volume password from .env]
+    sync --> app[Start app container: python src/main.py]
 ```
 
 ---
