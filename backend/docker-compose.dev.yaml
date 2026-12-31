@@ -1,4 +1,3 @@
-name: steam-player-count-tracker-backend-dv
 services:
   app:
     image: steam-player-count-tracker-backend:dev
